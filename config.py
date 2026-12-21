@@ -154,6 +154,14 @@ class TradingConfig(BaseSettings):
     news_spike_breaker_enabled: bool = True
     x_radar_signal_path: str = ""
     x_radar_ttl_sec: int = 900
+    # GB-120 Go arena fail-open bridge. Env names: GO_ARENA_BRIDGE_ENABLED,
+    # GO_ARENA_SIGNAL_PATH, GO_ARENA_TTL_SEC, GO_ARENA_MIN_CONF,
+    # GO_ARENA_BREAKOUT_RISK_SCALE. Default off so existing tests stay green.
+    go_arena_bridge_enabled: bool = False
+    go_arena_signal_path: str = "/app/journal/go_arena_signal.json"
+    go_arena_ttl_sec: int = 60
+    go_arena_min_conf: float = 0.60
+    go_arena_breakout_risk_scale: float = 0.75
 
     # Loop & Observation settings
     loop_interval_sec: int = 10       # Poll every 10 seconds for high-frequency scalping

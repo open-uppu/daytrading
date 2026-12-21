@@ -86,3 +86,14 @@ services:
     ports:
       - "127.0.0.1:8095:8095"
 
+  go_arena_sidecar:
+    image: daytrad-go-arena:latest
+    container_name: go_arena_sidecar
+    profiles: ["cent"]
+    restart: unless-stopped
+    environment:
+      - MT5_BRIDGE_URL=http://bridge:8000
+    volumes:
+      - D:/workspace/open-uppu/trader/daytrad/journal_cent:/app/journal
+    command: ["/usr/local/bin/arena", "--watch", "--interval=10s", "--journal=/app/journal", "--symbols=XAUUSDc,BTCUSDc", "--out=/app/journal/go_arena_signal.json"]
+

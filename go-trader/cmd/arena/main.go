@@ -1,11 +1,16 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"daytrad/go-trader/internal/mt5client"
@@ -17,8 +22,25 @@ type options struct {
 	symbols   string
 	timeframe string
 	once      bool
+	watch     bool
 	journal   string
 	interval  time.Duration
+	out       string
+}
+
+type symbolSnapshot struct {
+	Regime             string  `json:"regime"`
+	ConsensusDirection string  `json:"consensus_direction"`
+	Confidence         float64 `json:"confidence"`
+	VetoReason         string  `json:"veto_reason"`
+	ActiveCount        int     `json:"active_count"`
+	GatedCount         int     `json:"gated_count"`
+	RiskCapPct         float64 `json:"risk_cap_pct"`
+}
+
+type arenaSnapshot struct {
+	Ts      string                    `json:"ts"`
+	Symbols map[string]symbolSnapshot `json:"symbols"`
 }
 
 func main() {
@@ -45,20 +67,30 @@ func parseFlags(args []string) options {
 	fs.StringVar(&opts.symbols, "symbols", "XAUUSDc,BTCUSDc", "comma-separated symbols")
 	fs.StringVar(&opts.timeframe, "timeframe", "M15", "bar timeframe")
 	fs.BoolVar(&opts.once, "once", false, "run one scan then exit")
+	fs.BoolVar(&opts.watch, "watch", false, "loop continuously until SIGINT/SIGTERM")
 	fs.StringVar(&opts.journal, "journal", "./out", "directory containing x_radar_signal.json")
-	fs.DurationVar(&opts.interval, "interval", 15*time.Second, "scan interval")
+	fs.DurationVar(&opts.interval, "interval", 10*time.Second, "scan interval")
+	fs.StringVar(&opts.out, "out", "", "optional path to write JSON signal snapshot")
 	_ = fs.Parse(args)
 	return opts
 }
 
 func arenaLoop(opts options, stdout, stderr io.Writer) error {
 	client := mt5client.New(opts.bridge)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	for {
 		scanOnce(client, opts, stdout, stderr)
-		if opts.once {
+		if opts.once || !opts.watch {
 			return nil
 		}
-		time.Sleep(opts.interval)
+		timer := time.NewTimer(opts.interval)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil
+		case <-timer.C:
+		}
 	}
 }
 
@@ -86,25 +118,34 @@ func scanOnce(client *mt5client.Client, opts options, stdout, stderr io.Writer) 
 	}
 
 	now := time.Now().UTC()
+	snap := arenaSnapshot{
+		Ts:      bangkokStamp(time.Now()),
+		Symbols: map[string]symbolSnapshot{},
+	}
 	for _, symbol := range symbols {
-		func(symbol string) {
+		row := func(symbol string) (out symbolSnapshot) {
 			defer func() {
 				if rec := recover(); rec != nil {
 					fmt.Fprintf(stderr, "arena %s panic: %v\n", symbol, rec)
 					fmt.Fprintf(stdout, "[ARENA] %s Regime=SIDEWAYS_RANGING Consensus=HOLD RiskCap=1.2%% Block=fail-open\n", symbol)
+					out = holdSnapshot("SIDEWAYS_RANGING", "fail-open")
 				}
 			}()
-			printSymbol(stdout, stderr, opts, symbol, barsBy, spreadBy, now)
+			return printSymbol(stdout, stderr, opts, symbol, barsBy, spreadBy, now)
 		}(symbol)
+		snap.Symbols[strategiesNormalize(symbol)] = row
+	}
+	if err := writeSnapshot(opts.out, snap); err != nil {
+		fmt.Fprintf(stderr, "arena out: %v\n", err)
 	}
 }
 
-func printSymbol(stdout, stderr io.Writer, opts options, symbol string, barsBy map[string][]strategies.Bar, spreadBy map[string]float64, now time.Time) {
+func printSymbol(stdout, stderr io.Writer, opts options, symbol string, barsBy map[string][]strategies.Bar, spreadBy map[string]float64, now time.Time) symbolSnapshot {
 	bars := barsBy[symbol]
 	if len(bars) == 0 {
 		fmt.Fprintf(stderr, "arena %s: no bars\n", symbol)
 		fmt.Fprintf(stdout, "[ARENA] %s Regime=SIDEWAYS_RANGING Consensus=HOLD conf=0.00 RiskCap=1.2%% Block=missing bars\n", symbol)
-		return
+		return holdSnapshot("SIDEWAYS_RANGING", "missing bars")
 	}
 	secondary := secondaryBars(symbol, barsBy)
 	normal := strategies.DefaultNormalSpread(symbol)
@@ -122,6 +163,69 @@ func printSymbol(stdout, stderr io.Writer, opts options, symbol string, barsBy m
 	}
 	routed := strategies.Route(ctx)
 	fmt.Fprintln(stdout, formatReport(symbol, routed, spread, news))
+	return snapshotFromRoute(routed)
+}
+
+func snapshotFromRoute(routed strategies.RouteResult) symbolSnapshot {
+	active := 0
+	for _, v := range routed.Votes {
+		if !v.Gated {
+			active++
+		}
+	}
+	veto := routed.BlockReason
+	return symbolSnapshot{
+		Regime:             string(routed.Regime.Regime),
+		ConsensusDirection: string(routed.Direction),
+		Confidence:         routed.Confidence,
+		VetoReason:         veto,
+		ActiveCount:        active,
+		GatedCount:         len(routed.GatedNames),
+		RiskCapPct:         strategies.MaxRiskPerTradePct,
+	}
+}
+
+func holdSnapshot(regime, veto string) symbolSnapshot {
+	return symbolSnapshot{
+		Regime:             regime,
+		ConsensusDirection: "HOLD",
+		Confidence:         0,
+		VetoReason:         veto,
+		ActiveCount:        0,
+		GatedCount:         0,
+		RiskCapPct:         strategies.MaxRiskPerTradePct,
+	}
+}
+
+func bangkokStamp(now time.Time) string {
+	loc := time.FixedZone("ICT", 7*3600)
+	return now.In(loc).Format(time.RFC3339)
+}
+
+func writeSnapshot(path string, snap arenaSnapshot) error {
+	if strings.TrimSpace(path) == "" {
+		return nil
+	}
+	dir := filepath.Dir(path)
+	if dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+	}
+	raw, err := json.MarshalIndent(snap, "", "  ")
+	if err != nil {
+		return err
+	}
+	raw = append(raw, '\n')
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, raw, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 func formatReport(symbol string, routed strategies.RouteResult, spread float64, news bool) string {

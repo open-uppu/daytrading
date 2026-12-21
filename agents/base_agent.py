@@ -146,6 +146,14 @@ class BaseSpecialistAgent(ABC):
             max_risk_pct=max_trade_risk,
             target_rr=target_rr
         )
+        if getattr(config, "go_arena_bridge_enabled", False):
+            logger.info(
+                "GO_ARENA_BRIDGE_ENABLED=true path=%s ttl=%s min_conf=%s risk_scale=%s",
+                getattr(config, "go_arena_signal_path", ""),
+                getattr(config, "go_arena_ttl_sec", 60),
+                getattr(config, "go_arena_min_conf", 0.60),
+                getattr(config, "go_arena_breakout_risk_scale", 0.75),
+            )
 
         # 4. Multimodal Vision Engine & Machine Learning Filter
         self.vision_analyzer = VisionAnalyzer()
@@ -825,6 +833,130 @@ class BaseSpecialistAgent(ABC):
             logger.warning("[NEWS-SPIKE] fail-open: %s", exc)
             return None
 
+    def _go_arena_signal_file(self) -> Path:
+        configured = str(getattr(config, "go_arena_signal_path", "") or os.getenv("GO_ARENA_SIGNAL_PATH", "")).strip()
+        if configured:
+            return Path(configured)
+        journal = Path(self.journal_dir)
+        if journal.name.lower() in {
+            "xauusd", "btcusd", "ethusd", "xagusd", "gbpusd", "eurusd", "xptusd", "ukoil", "xngusd"
+        }:
+            return journal.parent / "go_arena_signal.json"
+        return journal / "go_arena_signal.json"
+
+    def _go_arena_six_gate_readiness(self, df: pd.DataFrame) -> Dict[str, Any]:
+        from agents.entry_readiness import (
+            _apply_gate_lists,
+            compute_strategy_readiness,
+            evaluate_live_gates,
+        )
+
+        scored = compute_strategy_readiness(df=df)
+        extra_passed, extra_missing, _notes = evaluate_live_gates(
+            self,
+            str(scored.get("bias") or "NEUTRAL"),
+            df,
+            "WAITING_FOR_SETUP",
+            "go-arena readiness",
+        )
+        return _apply_gate_lists(scored, extra_passed, extra_missing)
+
+    def _go_arena_symbol_row(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        symbols = payload.get("symbols")
+        if not isinstance(symbols, dict):
+            return None
+        for key in self._radar_symbol_keys():
+            if key in symbols and isinstance(symbols.get(key), dict):
+                return symbols.get(key)
+            for pair_key, value in symbols.items():
+                if str(pair_key).upper() == str(key).upper() and isinstance(value, dict):
+                    return value
+        return None
+
+    def _go_arena_risk_multiplier(self, signal: Dict[str, Any]) -> float:
+        if str(signal.get("signal_type") or "") != "GO_ARENA_BREAKOUT":
+            return 1.0
+        try:
+            scale = float(signal.get("risk_scale", getattr(config, "go_arena_breakout_risk_scale", 0.75)))
+        except (TypeError, ValueError):
+            scale = float(getattr(config, "go_arena_breakout_risk_scale", 0.75) or 0.75)
+        if scale <= 0:
+            return 1.0
+        return scale
+
+    def _maybe_apply_go_arena_bridge(self, signal: Dict[str, Any], df_main: pd.DataFrame) -> Dict[str, Any]:
+        """Promote a 5/6 Strategy D HOLD only when the Go arena snapshot agrees. Fail-open."""
+        try:
+            if not getattr(config, "go_arena_bridge_enabled", False):
+                return signal
+            if str(getattr(self, "strategy_name", "") or "") != "MTF_Momentum_Cross_D":
+                return signal
+            if str(signal.get("action") or "HOLD") != "HOLD":
+                return signal
+            scored = self._go_arena_six_gate_readiness(df_main)
+            missing = [str(item) for item in (scored.get("missing_conditions") or [])]
+            passed_count = int(scored.get("passed_count") or 0)
+            total_count = int(scored.get("total_count") or 0)
+            bias = str(scored.get("bias") or "").upper()
+            if passed_count != 5 or total_count != 6 or missing != ["mtf_cross"]:
+                return signal
+            if bias not in {"BUY", "SELL"}:
+                return signal
+
+            path = self._go_arena_signal_file()
+            if not path.exists():
+                return signal
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                return signal
+            stamped = self._parse_radar_time(payload.get("ts"))
+            if stamped is None:
+                return signal
+            ttl = int(getattr(config, "go_arena_ttl_sec", 60) or 60)
+            age = datetime.now(timezone.utc) - stamped.astimezone(timezone.utc)
+            if age > timedelta(seconds=max(ttl, 0)):
+                return signal
+            row = self._go_arena_symbol_row(payload)
+            if not isinstance(row, dict):
+                return signal
+            regime = str(row.get("regime") or "").strip().upper()
+            if regime not in {"BREAKOUT_SQUEEZE", "TRENDING"}:
+                return signal
+            veto = str(row.get("veto_reason") or "").strip()
+            if veto:
+                return signal
+            direction = str(row.get("consensus_direction") or "").strip().upper()
+            if direction != bias or direction not in {"BUY", "SELL"}:
+                return signal
+            try:
+                confidence = float(row.get("confidence"))
+            except (TypeError, ValueError):
+                return signal
+            min_conf = float(getattr(config, "go_arena_min_conf", 0.60) or 0.60)
+            if confidence < min_conf:
+                return signal
+            scale = float(getattr(config, "go_arena_breakout_risk_scale", 0.75) or 0.75)
+            promoted = dict(signal)
+            promoted["action"] = direction
+            promoted["reason"] = (
+                f"[GO-ARENA-BREAKOUT] {regime} {direction} conf={confidence:.2f} "
+                f"(5/6 missing mtf_cross, risk_scale={scale:.2f})"
+            )
+            promoted["signal_type"] = "GO_ARENA_BREAKOUT"
+            promoted["risk_scale"] = scale
+            logger.info(
+                "[GO-ARENA-BREAKOUT] %s promote HOLD -> %s regime=%s conf=%.2f risk_scale=%.2f",
+                self.symbol,
+                direction,
+                regime,
+                confidence,
+                scale,
+            )
+            return promoted
+        except Exception as exc:
+            logger.warning("[GO-ARENA] fail-open HOLD: %s", exc)
+            return signal
+
     def _spread_block(
         self,
         action: str,
@@ -1152,6 +1284,8 @@ class BaseSpecialistAgent(ABC):
         if not getattr(self, "entries_enabled", True):
             signal = {"action": "HOLD", "reason": "ENTRIES_PAUSED: no validated edge (see improvement_backlog.md)"}
         self.last_signal = signal
+        signal = self._maybe_apply_go_arena_bridge(signal, df_main)
+        self.last_signal = signal
         action = signal.get("action", "HOLD")
         reason = signal.get("reason", "Waiting for setup confirmation")
 
@@ -1354,6 +1488,7 @@ class BaseSpecialistAgent(ABC):
 
         # 9. Risk Sizing & Order Validation
         news_extra_multiplier = config.daily_target_derisk_factor if news_status["derisk"] else 1.0
+        news_extra_multiplier *= self._go_arena_risk_multiplier(signal)
         is_valid, risk_reason, lot_size = self.risk_manager.validate_trade_proposal(
             action=action,
             entry_price=current_price,
