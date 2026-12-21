@@ -13,6 +13,7 @@ import logging
 
 from agents.base_agent import BaseSpecialistAgent
 from backtest.strategies import strategy_mtf_momentum, strategy_m5_scalper, strategy_bb_extreme
+from config import config
 from mt4.broker_interface import BaseBroker
 
 logger = logging.getLogger("gold_agent")
@@ -55,6 +56,8 @@ class GoldSpecialistAgent(BaseSpecialistAgent):
             min_entry_interval_sec=min_entry_interval_sec,
             magic=magic
         )
+        # 2026-11-27: disable blind cadence pacer by default (see config.gold_pacer_enabled).
+        self.pacer_enabled = config.gold_pacer_enabled
 
     @property
     def strategy_name(self) -> str:

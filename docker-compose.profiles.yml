@@ -1,0 +1,88 @@
+# Standalone profile compose for Standard Cent vs Standard USD on Windows Docker Desktop.
+# Connects to the existing daytrading_default network (where agentic_mt5_bridge runs as 'bridge').
+# Uses local ./.env for secrets (matching Portainer's /data/secrets/daytrading.env) plus profiles/*.env.
+#
+# Usage:
+#   powershell -File .\scripts\launch_profile.ps1 -Profile standard-cent
+#   powershell -File .\scripts\launch_profile.ps1 -Profile standard-usd
+# Or directly:
+#   docker compose -p daytrading -f docker-compose.profiles.yml --profile cent up -d squad_cent
+#   docker compose -p daytrading -f docker-compose.profiles.yml --profile usd up -d squad
+
+networks:
+  default:
+    name: daytrading_default
+    external: true
+
+services:
+  squad:
+    image: daytrading-bridge
+    container_name: agentic_squad_agent
+    profiles: ["live", "usd"]
+    restart: "no"
+    env_file:
+      - ./.env
+      - ./profiles/standard-usd.env
+    environment:
+      - MT5_HOST=bridge
+      - MT5_PORT=8000
+      - BROKER_MODE=mt5
+    volumes:
+      - D:/workspace/open-uppu/trader/daytrad/journal:/app/journal
+      - D:/workspace/open-uppu/trader/daytrad/artifacts:/app/artifacts
+      - D:/workspace/open-uppu/trader/daytrad/data:/app/data
+      - D:/workspace/open-uppu/trader/daytrad/agents:/app/agents
+      - D:/workspace/open-uppu/trader/daytrad/core:/app/core
+      - D:/workspace/open-uppu/trader/daytrad/mt5:/app/mt5
+      - D:/workspace/open-uppu/trader/daytrad/mt4:/app/mt4
+      - D:/workspace/open-uppu/trader/daytrad/frontend:/app/frontend
+      - D:/workspace/open-uppu/trader/daytrad/risk:/app/risk
+      - D:/workspace/open-uppu/trader/daytrad/learning:/app/learning
+      - D:/workspace/open-uppu/trader/daytrad/backtest:/app/backtest
+      - D:/workspace/open-uppu/trader/daytrad/main.py:/app/main.py
+      - D:/workspace/open-uppu/trader/daytrad/test_order.py:/app/test_order.py
+      - D:/workspace/open-uppu/trader/daytrad/config.py:/app/config.py
+    command: ["python3", "main.py", "run", "--agent=duo", "--mode=mt5", "--interval=15", "--wait-for-live-data", "--continuous"]
+
+  squad_cent:
+    image: daytrading-bridge
+    container_name: agentic_squad_agent_cent
+    profiles: ["cent"]
+    restart: "no"
+    env_file:
+      - ./.env
+      - ./profiles/standard-cent.env
+    environment:
+      - MT5_HOST=bridge
+      - MT5_PORT=8000
+      - BROKER_MODE=mt5
+    volumes:
+      - D:/workspace/open-uppu/trader/daytrad/journal_cent:/app/journal
+      - D:/workspace/open-uppu/trader/daytrad/artifacts_cent:/app/artifacts
+      - D:/workspace/open-uppu/trader/daytrad/data:/app/data
+      - D:/workspace/open-uppu/trader/daytrad/agents:/app/agents
+      - D:/workspace/open-uppu/trader/daytrad/core:/app/core
+      - D:/workspace/open-uppu/trader/daytrad/mt5:/app/mt5
+      - D:/workspace/open-uppu/trader/daytrad/mt4:/app/mt4
+      - D:/workspace/open-uppu/trader/daytrad/frontend:/app/frontend
+      - D:/workspace/open-uppu/trader/daytrad/risk:/app/risk
+      - D:/workspace/open-uppu/trader/daytrad/learning:/app/learning
+      - D:/workspace/open-uppu/trader/daytrad/backtest:/app/backtest
+      - D:/workspace/open-uppu/trader/daytrad/main.py:/app/main.py
+      - D:/workspace/open-uppu/trader/daytrad/test_order.py:/app/test_order.py
+      - D:/workspace/open-uppu/trader/daytrad/config.py:/app/config.py
+    command: ["python3", "main.py", "run", "--agent=duo", "--mode=mt5", "--interval=5", "--wait-for-live-data", "--continuous"]
+
+  x_radar_sidecar:
+    build: ./radar_sidecar
+    container_name: x_radar_sidecar
+    restart: unless-stopped
+    env_file:
+      - ./profiles/standard-cent.env
+    environment:
+      - X_RADAR_JOURNAL_DIR=/app/journal_cent
+    volumes:
+      - D:/workspace/open-uppu/trader/daytrad/journal_cent:/app/journal_cent
+    ports:
+      - "127.0.0.1:8095:8095"
+

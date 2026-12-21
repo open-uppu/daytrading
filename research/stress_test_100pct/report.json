@@ -1,0 +1,642 @@
+{
+  "meta": {
+    "start_usc": 5800.0,
+    "target_usc": 290000.0,
+    "leverage": 2000.0,
+    "n_paths": 500,
+    "seed": 20261221,
+    "horizon_days": 30,
+    "symbols": {
+      "XAUUSDc": {
+        "price": 3668.08,
+        "spread": 0.25
+      },
+      "BTCUSDc": {
+        "price": 46262.18,
+        "spread": 12.0
+      }
+    },
+    "runtime_sec": 4.73
+  },
+  "per_symbol": {
+    "martingale_grid": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 9.6,
+          "ruin_5d_pct": 44.6,
+          "ruin_30d_pct": 98.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 6.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 12.6,
+          "ruin_5d_pct": 55.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 5.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 22.0,
+          "ruin_5d_pct": 78.2,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 3.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 43.2,
+          "ruin_5d_pct": 97.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 53.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 9.6,
+          "ruin_5d_pct": 51.8,
+          "ruin_30d_pct": 99.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 5.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 64.8,
+          "ruin_5d_pct": 99.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 36.0,
+          "ruin_5d_pct": 91.4,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 43.8,
+          "ruin_5d_pct": 96.8,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 88.2,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "news_straddle": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 84.2,
+          "ruin_5d_pct": 97.6,
+          "ruin_30d_pct": 99.4,
+          "reach_50x_before_ruin_pct": 0.6,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 84.4,
+          "ruin_5d_pct": 99.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 71.2,
+          "ruin_5d_pct": 91.0,
+          "ruin_30d_pct": 91.0,
+          "reach_50x_before_ruin_pct": 9.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 64.6,
+          "ruin_5d_pct": 95.2,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 96.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 73.0,
+          "ruin_5d_pct": 93.8,
+          "ruin_30d_pct": 93.8,
+          "reach_50x_before_ruin_pct": 6.2,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "hyper_scalp_m1": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 96.2,
+          "ruin_5d_pct": 96.2,
+          "ruin_30d_pct": 96.2,
+          "reach_50x_before_ruin_pct": 3.8,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 96.0,
+          "ruin_5d_pct": 96.0,
+          "ruin_30d_pct": 96.0,
+          "reach_50x_before_ruin_pct": 4.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 99.2,
+          "ruin_5d_pct": 99.2,
+          "ruin_30d_pct": 99.2,
+          "reach_50x_before_ruin_pct": 0.8,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 99.8,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 99.6,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 100.0,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "trend_pyramiding": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 0.0,
+          "reach_50x_before_ruin_pct": 97.4,
+          "median_days_to_ruin": null,
+          "median_final_equity_usc": 326860.2
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 0.0,
+          "reach_50x_before_ruin_pct": 80.0,
+          "median_days_to_ruin": null,
+          "median_final_equity_usc": 317679.6
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 49.8,
+          "ruin_5d_pct": 95.6,
+          "ruin_30d_pct": 99.2,
+          "reach_50x_before_ruin_pct": 0.8,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 9.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 50.0,
+          "ruin_5d_pct": 97.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.5,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 0.0,
+          "reach_50x_before_ruin_pct": 94.2,
+          "median_days_to_ruin": null,
+          "median_final_equity_usc": 334827.9
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 18.8,
+          "reach_50x_before_ruin_pct": 1.0,
+          "median_days_to_ruin": 25.0,
+          "median_final_equity_usc": 27.9
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 50.0,
+          "ruin_5d_pct": 97.2,
+          "ruin_30d_pct": 99.8,
+          "reach_50x_before_ruin_pct": 0.2,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 12.0,
+          "median_final_equity_usc": 0.6
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 50.8,
+          "ruin_5d_pct": 97.6,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 1.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "rsi_extreme_fade": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 21.0,
+          "reach_50x_before_ruin_pct": 0.4,
+          "median_days_to_ruin": 25.0,
+          "median_final_equity_usc": 127.4
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 98.8,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 15.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 49.4,
+          "ruin_5d_pct": 98.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 74.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 5.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 48.8,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 0.0,
+          "ruin_30d_pct": 55.4,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 25.0,
+          "median_final_equity_usc": 0.9
+        },
+        "wide_spread": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 24.4,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 6.0,
+          "median_final_equity_usc": 0.2
+        },
+        "flash_spike": {
+          "ruin_1d_pct": 48.8,
+          "ruin_5d_pct": 96.2,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_1d_pct": 0.0,
+          "ruin_5d_pct": 14.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 6.0,
+          "median_final_equity_usc": 0.5
+        },
+        "combined_worst": {
+          "ruin_1d_pct": 48.4,
+          "ruin_5d_pct": 100.0,
+          "ruin_30d_pct": 100.0,
+          "reach_50x_before_ruin_pct": 0.0,
+          "median_days_to_ruin": 2.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "martingale_grid": {
+      "baseline": {
+        "ruin_1d_pct": 9.6,
+        "ruin_5d_pct": 48.2,
+        "ruin_30d_pct": 98.5,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "wide_spread": {
+        "ruin_1d_pct": 38.7,
+        "ruin_5d_pct": 77.6,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "flash_spike": {
+        "ruin_1d_pct": 29.0,
+        "ruin_5d_pct": 84.8,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "whipsaw": {
+        "ruin_1d_pct": 43.5,
+        "ruin_5d_pct": 97.2,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "combined_worst": {
+        "ruin_1d_pct": 70.6,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "primary_killer": "combined_worst",
+      "median_days_to_ruin_combined": 1.0
+    },
+    "news_straddle": {
+      "baseline": {
+        "ruin_1d_pct": 74.4,
+        "ruin_5d_pct": 96.4,
+        "ruin_30d_pct": 99.7,
+        "reach_50x_before_ruin_pct": 0.3
+      },
+      "wide_spread": {
+        "ruin_1d_pct": 90.2,
+        "ruin_5d_pct": 99.8,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "flash_spike": {
+        "ruin_1d_pct": 72.1,
+        "ruin_5d_pct": 92.4,
+        "ruin_30d_pct": 92.4,
+        "reach_50x_before_ruin_pct": 7.6
+      },
+      "whipsaw": {
+        "ruin_1d_pct": 100.0,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "combined_worst": {
+        "ruin_1d_pct": 100.0,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "primary_killer": "whipsaw",
+      "median_days_to_ruin_combined": 1.0
+    },
+    "hyper_scalp_m1": {
+      "baseline": {
+        "ruin_1d_pct": 98.0,
+        "ruin_5d_pct": 98.1,
+        "ruin_30d_pct": 98.1,
+        "reach_50x_before_ruin_pct": 1.9
+      },
+      "wide_spread": {
+        "ruin_1d_pct": 100.0,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "flash_spike": {
+        "ruin_1d_pct": 97.8,
+        "ruin_5d_pct": 98.0,
+        "ruin_30d_pct": 98.0,
+        "reach_50x_before_ruin_pct": 2.0
+      },
+      "whipsaw": {
+        "ruin_1d_pct": 99.6,
+        "ruin_5d_pct": 99.6,
+        "ruin_30d_pct": 99.6,
+        "reach_50x_before_ruin_pct": 0.4
+      },
+      "combined_worst": {
+        "ruin_1d_pct": 100.0,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "primary_killer": "wide_spread",
+      "median_days_to_ruin_combined": 1.0
+    },
+    "trend_pyramiding": {
+      "baseline": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 0.0,
+        "ruin_30d_pct": 0.0,
+        "reach_50x_before_ruin_pct": 95.8
+      },
+      "wide_spread": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 0.0,
+        "ruin_30d_pct": 9.4,
+        "reach_50x_before_ruin_pct": 40.5
+      },
+      "flash_spike": {
+        "ruin_1d_pct": 49.9,
+        "ruin_5d_pct": 96.4,
+        "ruin_30d_pct": 99.5,
+        "reach_50x_before_ruin_pct": 0.5
+      },
+      "whipsaw": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 0.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "combined_worst": {
+        "ruin_1d_pct": 50.4,
+        "ruin_5d_pct": 97.6,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "primary_killer": "combined_worst",
+      "median_days_to_ruin_combined": 1.25
+    },
+    "rsi_extreme_fade": {
+      "baseline": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 0.0,
+        "ruin_30d_pct": 38.2,
+        "reach_50x_before_ruin_pct": 0.2
+      },
+      "wide_spread": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 12.2,
+        "ruin_30d_pct": 99.4,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "flash_spike": {
+        "ruin_1d_pct": 49.1,
+        "ruin_5d_pct": 97.1,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "whipsaw": {
+        "ruin_1d_pct": 0.0,
+        "ruin_5d_pct": 44.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "combined_worst": {
+        "ruin_1d_pct": 48.6,
+        "ruin_5d_pct": 100.0,
+        "ruin_30d_pct": 100.0,
+        "reach_50x_before_ruin_pct": 0.0
+      },
+      "primary_killer": "flash_spike",
+      "median_days_to_ruin_combined": 2.0
+    }
+  },
+  "ranking_fastest_to_slowest_blowup": [
+    "news_straddle",
+    "hyper_scalp_m1",
+    "martingale_grid",
+    "trend_pyramiding",
+    "rsi_extreme_fade"
+  ],
+  "kelly": {
+    "p_survive_30d_if_double_or_nothing_daily_p0.5": 0.0,
+    "p_survive_30d_if_double_or_nothing_daily_p0.55": 0.0,
+    "p_survive_30d_if_double_or_nothing_daily_p0.6": 0.0,
+    "days_to_50x_at_100pct_per_day": 5.64,
+    "days_to_50x_at_5pct_per_day": 80.2,
+    "multiple_30d_at_50pct_per_day": 191751.1,
+    "multiple_30d_at_10pct_per_day": 17.45,
+    "multiple_30d_at_5pct_per_day": 4.32
+  }
+}

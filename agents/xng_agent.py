@@ -18,6 +18,7 @@ import logging
 from agents.base_agent import BaseSpecialistAgent
 from backtest.strategies import strategy_ema_pullback
 from backtest.data_loader import ASSET_SPECS
+from config import config
 from mt4.broker_interface import BaseBroker
 
 logger = logging.getLogger("xng_agent")
@@ -55,6 +56,11 @@ class NaturalGasSpecialistAgent(BaseSpecialistAgent):
             min_entry_interval_sec=min_entry_interval_sec,
             magic=magic
         )
+        # 2026-11-23 URGENT: pause new entries (blocks strategy + cadence pacer).
+        # XNGUSD contract_size is unverified and the M15 strategy validated
+        # negative (-0.17R); pacer-driven M5 entries are unvalidated. Re-enable
+        # via env XNG_ENTRIES_ENABLED=true after verifying spec + a validated edge.
+        self.entries_enabled = config.xng_entries_enabled
 
     @property
     def strategy_name(self) -> str:

@@ -11,6 +11,7 @@ import pandas as pd
 import logging
 
 from agents.base_agent import BaseSpecialistAgent
+from config import config
 from backtest.strategies import strategy_ema_pullback
 from backtest.data_loader import ASSET_SPECS
 from mt4.broker_interface import BaseBroker
@@ -50,6 +51,12 @@ class GbpSpecialistAgent(BaseSpecialistAgent):
             min_entry_interval_sec=min_entry_interval_sec,
             magic=magic
         )
+        # 2026-11-23 URGENT: M15-only agent — disable the M5 cadence pacer.
+        # Pacer M5 entries here were unvalidated AND malformed (SL==TP after
+        # 2-decimal rounding on a ~1.3 price); keep only the M15 strategy.
+        self.pacer_enabled = False
+        # 2026-11-26: pause new entries (no validated edge; see config.gbp_entries_enabled).
+        self.entries_enabled = config.gbp_entries_enabled
 
     @property
     def strategy_name(self) -> str:

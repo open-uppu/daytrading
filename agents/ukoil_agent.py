@@ -18,6 +18,7 @@ import logging
 from agents.base_agent import BaseSpecialistAgent
 from backtest.strategies import strategy_bb_reversion
 from backtest.data_loader import ASSET_SPECS
+from config import config
 from mt4.broker_interface import BaseBroker
 
 logger = logging.getLogger("ukoil_agent")
@@ -55,6 +56,11 @@ class UkoilSpecialistAgent(BaseSpecialistAgent):
             min_entry_interval_sec=min_entry_interval_sec,
             magic=magic
         )
+        # 2026-11-23 URGENT: pause new entries (blocks strategy + cadence pacer).
+        # UKOIL contract_size is unverified; pacer-driven M5 entries produced
+        # oversized lots and -$189 over 2 live demo trades. Re-enable via env
+        # UKOIL_ENTRIES_ENABLED=true after verifying spec + a validated edge.
+        self.entries_enabled = config.ukoil_entries_enabled
 
     @property
     def strategy_name(self) -> str:

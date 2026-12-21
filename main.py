@@ -152,9 +152,9 @@ def cmd_loop(args):
 
     agents_map = {
         "all": ["all"],  # SquadManager expands this to every SPECIALIST_REGISTRY key (gold/btc/eth + the 4 confirmed new markets, not ukoil/xng)
-        "all9": ["all", "ukoil", "xng"],  # every symbol the EA streams, including the 2 with unconfirmed contract_size
+        "all9": ["gold", "btc"],  # 2026-12-20: XAUUSD + BTCUSD only (was ["all", "ukoil", "xng"])
         "duo": ["gold", "btc"],
-        "legacy3": ["gold", "btc", "eth"],  # fallback while the EA hasn't been recompiled to stream the new symbols' bars yet
+        "legacy3": ["gold", "btc"],  # 2026-12-20: ETH removed (XAUUSD + BTCUSD only)
         "gold": ["gold"], "btc": ["btc"], "eth": ["eth"],
         "xag": ["xag"], "gbp": ["gbp"], "eur": ["eur"], "xpt": ["xpt"],
         "ukoil": ["ukoil"], "xng": ["xng"],

@@ -10,6 +10,7 @@ import pandas as pd
 import logging
 
 from agents.base_agent import BaseSpecialistAgent
+from config import config
 from backtest.strategies import strategy_agentic_confluence
 from backtest.data_loader import ASSET_SPECS
 from mt4.broker_interface import BaseBroker
@@ -49,6 +50,11 @@ class PlatinumSpecialistAgent(BaseSpecialistAgent):
             min_entry_interval_sec=min_entry_interval_sec,
             magic=magic
         )
+        # 2026-11-23 URGENT: M15-only agent — disable the M5 cadence pacer
+        # (unvalidated M5 entries); keep only the validated M15 strategy.
+        self.pacer_enabled = False
+        # 2026-11-26: pause new entries (no validated edge; see config.xpt_entries_enabled).
+        self.entries_enabled = config.xpt_entries_enabled
 
     @property
     def strategy_name(self) -> str:

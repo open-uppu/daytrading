@@ -144,7 +144,8 @@ def test_squad_manager_m5_default_still_runs_new_m15_only_agents(tmp_path):
     run M15 regardless of the squad's own timeframe, not error every step()."""
     broker = PaperTradingBroker(initial_balance=10000.0)
     squad = SquadManager(broker=broker, initial_balance=10000.0, agents_to_enable=["all"], timeframe="M5", journal_dir=tmp_path)
-    assert squad.specialists["gold"].timeframe == "M5"
+    assert squad.specialists["gold"].timeframe == "M15"
+    assert squad.specialists["eth"].timeframe == "M5"
     assert squad.specialists["xag"].timeframe == "M15"
     assert squad.specialists["gbp"].timeframe == "M15"
     assert squad.specialists["eur"].timeframe == "M15"
@@ -196,7 +197,7 @@ def test_squad_manager_writes_read_only_specialist_runtime_snapshot(tmp_path):
     payload = json.loads(runtime_file.read_text(encoding="utf-8"))
     gold = payload["specialists"]["gold"]
     assert gold["symbol"] == "XAUUSD"
-    assert gold["timeframe"] == "M5"
+    assert gold["timeframe"] == "M15"
     assert gold["status"] == "WAITING_FOR_SETUP"
     assert gold["action"] == "HOLD"
     assert gold["confidence"] == 0.87

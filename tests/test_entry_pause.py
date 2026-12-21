@@ -76,7 +76,8 @@ def test_btc_m15_signal_uses_strategy_d():
 
 def test_btc_pacer_disabled_gold_pacer_kept():
     from agents.gold_agent import GoldSpecialistAgent
+    from config import config
     btc = BtcSpecialistAgent(broker_mode="paper", initial_balance=10000.0, timeframe="M15")
     gold = GoldSpecialistAgent(broker_mode="paper", initial_balance=10000.0, timeframe="M5")
     assert btc.pacer_enabled is False
-    assert getattr(gold, "pacer_enabled", True) is True
+    assert gold.pacer_enabled is config.gold_pacer_enabled

@@ -71,7 +71,7 @@ services:
       - D:/workspace/open-uppu/trader/daytrad/main.py:/app/main.py
       - D:/workspace/open-uppu/trader/daytrad/test_order.py:/app/test_order.py
       - D:/workspace/open-uppu/trader/daytrad/config.py:/app/config.py
-    command: ["python3", "main.py", "run", "--agent=all9", "--mode=mt5", "--interval=15", "--wait-for-live-data", "--continuous", "--no-loss-cutoff"]
+    command: ["python3", "main.py", "run", "--agent=duo", "--mode=mt5", "--interval=15", "--wait-for-live-data", "--continuous"]
 
   # 3. Standalone Paper Trading (No MT5 needed, runs autonomous simulation)
   paper:
@@ -92,7 +92,7 @@ services:
       - D:/workspace/open-uppu/trader/daytrad/journal:/app/journal
       - D:/workspace/open-uppu/trader/daytrad/artifacts:/app/artifacts
       - D:/workspace/open-uppu/trader/daytrad/data:/app/data
-    command: ["python3", "main.py", "run", "--agent=all", "--mode=paper", "--paper-feed=bridge", "--interval=10", "--wait-for-live-data"]
+    command: ["python3", "main.py", "run", "--agent=duo", "--mode=paper", "--paper-feed=bridge", "--interval=10", "--wait-for-live-data"]
 
   # 6. Dev shell — analysis/tests/backtests against the live bridge, no auto-trading.
   #    `docker exec -it agentic_dev bash` then run any command by hand, e.g.
@@ -172,7 +172,7 @@ services:
     env_file:
       - /data/secrets/daytrading.env
     environment:
-      - MT5_HOST=bridge_demo
+      - MT5_HOST=bridge
       - MT5_PORT=8000
       - BROKER_MODE=mt5
     volumes:
@@ -190,4 +190,4 @@ services:
       - D:/workspace/open-uppu/trader/daytrad/main.py:/app/main.py
       - D:/workspace/open-uppu/trader/daytrad/test_order.py:/app/test_order.py
       - D:/workspace/open-uppu/trader/daytrad/config.py:/app/config.py
-    command: ["python3", "main.py", "run", "--agent=all9", "--mode=mt5", "--interval=15", "--wait-for-live-data", "--journal-dir=journal_demo/"]
+    command: ["python3", "main.py", "run", "--agent=duo", "--mode=mt5", "--interval=15", "--wait-for-live-data", "--journal-dir=journal_demo/"]

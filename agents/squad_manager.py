@@ -24,17 +24,19 @@ from risk.manager import day_baseline
 from backtest.data_loader import ASSET_SPECS
 from agents.gold_agent import GoldSpecialistAgent
 from agents.btc_agent import BtcSpecialistAgent
-from agents.eth_agent import EthSpecialistAgent
-from agents.xag_agent import SilverSpecialistAgent
-from agents.gbp_agent import GbpSpecialistAgent
-from agents.eur_agent import EurSpecialistAgent
-from agents.xpt_agent import PlatinumSpecialistAgent
-from agents.ukoil_agent import UkoilSpecialistAgent
-from agents.xng_agent import NaturalGasSpecialistAgent
 from agents.base_agent import BaseSpecialistAgent
 
 logger = logging.getLogger("squad_manager")
 console = Console()
+
+
+def format_daily_goal_label(pct: float, lang: str = "en") -> str:
+    """Format the configured daily target as 'Goal 5%' or 'เป้าหมาย 5%'."""
+    percent = float(pct) * 100.0
+    pct_text = f"{percent:g}"
+    if lang == "th":
+        return f"เป้าหมาย {pct_text}%"
+    return f"Goal {pct_text}%"
 
 # key -> (AgentClass, journal-subdir name, forced_timeframe). "all" expands to
 # every entry here. ukoil/xng have an unconfirmed contract_size (see their
@@ -47,21 +49,19 @@ console = Console()
 # otherwise a squad started on M5 (today's live production default) would
 # make every one of them raise NotImplementedError on its first step().
 SPECIALIST_REGISTRY: Dict[str, Tuple[Type[BaseSpecialistAgent], str, Optional[str]]] = {
-    "gold": (GoldSpecialistAgent, "xauusd", None),
+    # 2026-11-29: Gold forced to M15 Strategy D (+0.284R, PF 1.50, maxDD 4.2R in
+    # qualabinance rigorous engine) — M5 scalper was -0.014R raw / -0.084R gated.
+    "gold": (GoldSpecialistAgent, "xauusd", "M15"),
     # 2026-11-21: BTC forced to M15 Strategy D — the only crypto variant with
     # positive expectancy in all 4 walk-forward folds of the qualabinance
     # rigorous validation (M5 scalper: -0.126R over 865 trades).
     "btc": (BtcSpecialistAgent, "btcusd", "M15"),
-    "eth": (EthSpecialistAgent, "ethusd", None),
-    "xag": (SilverSpecialistAgent, "xagusd", "M15"),
-    "gbp": (GbpSpecialistAgent, "gbpusd", "M15"),
-    "eur": (EurSpecialistAgent, "eurusd", "M15"),
-    "xpt": (PlatinumSpecialistAgent, "xptusd", "M15"),
+    # 2026-12-20: user locked trading to XAUUSD + BTCUSD only. ETH/XAG/GBP/EUR/XPT
+    # and the gated UKOIL/XNG specialists were removed from the active registry
+    # (agent modules kept on disk; originals backed up in
+    # D:\workspace\backups\2026-12-20-xau-btc-only).
 }
-GATED_SPECIALISTS: Dict[str, Tuple[Type[BaseSpecialistAgent], str, Optional[str]]] = {
-    "ukoil": (UkoilSpecialistAgent, "ukoil", "M15"),
-    "xng": (NaturalGasSpecialistAgent, "xngusd", "M15"),
-}
+GATED_SPECIALISTS: Dict[str, Tuple[Type[BaseSpecialistAgent], str, Optional[str]]] = {}
 
 # Deterministic MT5 magic number per timeframe: 888900 + minutes(timeframe).
 # M5 is the one exception -- it must stay 888999 to match the magic already
@@ -177,7 +177,7 @@ class SquadManager:
 
         # 3. Instantiate Specialist Agents
         self.specialists: Dict[str, BaseSpecialistAgent] = {}
-        raw_enabled = agents_to_enable or ["gold", "btc", "eth"]
+        raw_enabled = agents_to_enable or ["gold", "btc"]
         enabled = set()
         for a in raw_enabled:
             al = a.lower()
@@ -344,7 +344,7 @@ class SquadManager:
             f"[PORTFOLIO-REAL-FEED] ทุนเริ่มต้น: ${portfolio_status['starting_balance']:,.2f} "
             f"| Equity ปัจจุบัน: ${portfolio_status['current_equity']:,.2f} "
             f"| กำไรจริงวันนี้: ${realized_pnl:+.2f} ({daily_pct:+.2f}%) "
-            f"| เป้าหมาย 3%: ${portfolio_status['target_profit_usd']:,.2f} "
+            f"| {format_daily_goal_label(self.target_pct, lang='th')}: ${portfolio_status['target_profit_usd']:,.2f} "
             f"| ไม้ที่เปิดค้าง: {len(self.broker.get_open_positions())} ไม้"
         )
 
@@ -535,7 +535,7 @@ class SquadManager:
             f"[bold]Portfolio Starting Balance:[/bold] ${p_stat['starting_balance']:,.2f} | "
             f"[bold]Equity:[/bold] ${p_stat['current_equity']:,.2f} | "
             f"[bold]Realized PnL:[/bold] [{pnl_color}]${p_stat['realized_pnl_usd']:+.2f} ({p_stat['daily_return_pct']:+.2f}%)[/{pnl_color}] | "
-            f"[{target_color}]Goal 3%: ${p_stat['target_profit_usd']:.2f}[/{target_color}]",
+            f"[{target_color}]{format_daily_goal_label(self.target_pct)}: ${p_stat['target_profit_usd']:.2f}[/{target_color}]",
             title="[bold green]Agentic Squad Portfolio Dashboard[/bold green]",
             border_style="green"
         ))
