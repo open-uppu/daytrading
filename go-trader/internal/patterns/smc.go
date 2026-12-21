@@ -6,18 +6,83 @@ func detectFairValueGaps(bars []Bar) []Result {
 	if len(bars) < 3 {
 		return nil
 	}
-	a := bars[len(bars)-3]
-	c := bars[len(bars)-1]
-	var out []Result
-	if a.High < c.Low {
-		gap := (c.Low - a.High) / math.Max(math.Abs(c.Close), 1e-9)
-		out = appendResultPtr(out, makeResult("fvg_bull", 0.68+math.Min(0.25, gap*8)))
+	var bull, bear *Result
+	for i := 0; i <= len(bars)-3; i++ {
+		a := bars[i]
+		c := bars[i+2]
+		if a.High < c.Low {
+			gap := (c.Low - a.High) / math.Max(math.Abs(c.Close), 1e-9)
+			mitigated := fvgMitigated(bars, i+3, true, a.High, c.Low)
+			found := makeResult("fvg_bull", 0.68+math.Min(0.25, gap*8))
+			if found == nil {
+				continue
+			}
+			found.Mitigated = mitigated
+			if mitigated {
+				found.Status = "invalidated"
+			} else {
+				found.Status = "confirmed"
+			}
+			bull = preferUnmitigated(bull, found)
+		}
+		if a.Low > c.High {
+			gap := (a.Low - c.High) / math.Max(math.Abs(c.Close), 1e-9)
+			mitigated := fvgMitigated(bars, i+3, false, c.High, a.Low)
+			found := makeResult("fvg_bear", 0.68+math.Min(0.25, gap*8))
+			if found == nil {
+				continue
+			}
+			found.Mitigated = mitigated
+			if mitigated {
+				found.Status = "invalidated"
+			} else {
+				found.Status = "confirmed"
+			}
+			bear = preferUnmitigated(bear, found)
+		}
 	}
-	if a.Low > c.High {
-		gap := (a.Low - c.High) / math.Max(math.Abs(c.Close), 1e-9)
-		out = appendResultPtr(out, makeResult("fvg_bear", 0.68+math.Min(0.25, gap*8)))
+	var out []Result
+	if bull != nil {
+		out = append(out, *bull)
+	}
+	if bear != nil {
+		out = append(out, *bear)
 	}
 	return out
+}
+
+func fvgMitigated(bars []Bar, start int, bull bool, zoneLow, zoneHigh float64) bool {
+	if start < 0 {
+		start = 0
+	}
+	for i := start; i < len(bars); i++ {
+		if bull && bars[i].Low <= zoneLow {
+			return true
+		}
+		if !bull && bars[i].High >= zoneHigh {
+			return true
+		}
+	}
+	return false
+}
+
+func preferUnmitigated(current, candidate *Result) *Result {
+	if candidate == nil {
+		return current
+	}
+	if current == nil {
+		return candidate
+	}
+	if current.Mitigated && !candidate.Mitigated {
+		return candidate
+	}
+	if !current.Mitigated && candidate.Mitigated {
+		return current
+	}
+	if candidate.Confidence >= current.Confidence {
+		return candidate
+	}
+	return current
 }
 
 func detectSMCStructures(bars []Bar) []Result {
@@ -170,12 +235,12 @@ func detectOrderBlock(bars []Bar, bull bool) *Result {
 	if vol <= 0 {
 		return nil
 	}
-	// Search a recent displacement impulse, then the last opposite candle before it.
 	limit := n - 2
 	start := n - 16
 	if start < 1 {
 		start = 1
 	}
+	var best *Result
 	for i := limit; i >= start; i-- {
 		body := math.Abs(bars[i].Close - bars[i].Open)
 		if body < vol*1.2 {
@@ -187,11 +252,20 @@ func detectOrderBlock(bars []Bar, bull bool) *Result {
 					last := bars[n-1]
 					near := last.Low <= bars[j].High && last.High >= bars[j].Low
 					if !near && last.Close > bars[j].High {
-						// still valid if price displaced away after the block
 						near = true
 					}
-					if near {
-						return makeResult("order_block_bull", 0.66+math.Min(0.2, body/vol*0.05))
+					mitigated := orderBlockMitigated(bars, j, true)
+					if near || mitigated {
+						found := makeResult("order_block_bull", 0.66+math.Min(0.2, body/vol*0.05))
+						if found != nil {
+							found.Mitigated = mitigated
+							if mitigated {
+								found.Status = "invalidated"
+							} else {
+								found.Status = "confirmed"
+							}
+							best = preferUnmitigated(best, found)
+						}
 					}
 					break
 				}
@@ -205,13 +279,39 @@ func detectOrderBlock(bars []Bar, bull bool) *Result {
 					if !near && last.Close < bars[j].Low {
 						near = true
 					}
-					if near {
-						return makeResult("order_block_bear", 0.66+math.Min(0.2, body/vol*0.05))
+					mitigated := orderBlockMitigated(bars, j, false)
+					if near || mitigated {
+						found := makeResult("order_block_bear", 0.66+math.Min(0.2, body/vol*0.05))
+						if found != nil {
+							found.Mitigated = mitigated
+							if mitigated {
+								found.Status = "invalidated"
+							} else {
+								found.Status = "confirmed"
+							}
+							best = preferUnmitigated(best, found)
+						}
 					}
 					break
 				}
 			}
 		}
 	}
-	return nil
+	return best
+}
+
+func orderBlockMitigated(bars []Bar, idx int, bull bool) bool {
+	if idx < 0 || idx >= len(bars) {
+		return false
+	}
+	block := bars[idx]
+	for i := idx + 1; i < len(bars); i++ {
+		if bull && bars[i].Close < block.Low {
+			return true
+		}
+		if !bull && bars[i].Close > block.High {
+			return true
+		}
+	}
+	return false
 }

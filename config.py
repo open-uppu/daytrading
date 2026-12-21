@@ -4,6 +4,9 @@ Configuration for Agentic Gold (XAUUSD) Day Trading System
 
 import os
 from pathlib import Path
+from typing import Any
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -16,8 +19,31 @@ class TradingConfig(BaseSettings):
     # Financial & Risk Parameters
     initial_balance: float = 10000.0
     fixed_principal_usd: float = 300.0  # UNUSED by daily % math since the switch to the real day-start balance (see SquadManager._daily_base_usd); kept only for constructor/back-compat
-    daily_target_pct: float = 0.03   # 3% soft target/day: risk per trade is halved past this
+    daily_target_pct: float = 0.03   # 3% soft target/day: risk per trade is halved past this; override with DAILY_TARGET_PCT
     daily_target_hard_pct: float = 0.20  # 20% hard target/day: trading locks entirely past this
+
+    @field_validator("daily_target_pct", mode="before")
+    @classmethod
+    def _safe_daily_target_pct(cls, value: Any) -> float:
+        """Keep startup alive when DAILY_TARGET_PCT is missing, empty, or invalid."""
+        default = 0.03
+        if value is None:
+            return default
+        if isinstance(value, str):
+            text = value.strip()
+            if not text:
+                return default
+            try:
+                value = float(text)
+            except ValueError:
+                return default
+        try:
+            parsed = float(value)
+        except (TypeError, ValueError):
+            return default
+        if parsed != parsed or parsed <= 0.0:
+            return default
+        return parsed
     daily_target_derisk_factor: float = 0.5  # risk-per-trade multiplier between soft and hard target
     # Continuous ("unlimited") mode: when False the squad never stops or derisks on
     # PROFIT targets -- it keeps scanning and trading for the whole session.
@@ -28,7 +54,9 @@ class TradingConfig(BaseSettings):
     # the only floor, so equity can go to zero. Off by request on a DEMO account.
     daily_max_loss_cutoff_enabled: bool = True
     daily_recovery_loss_pct: float = 0.03  # 3%: new entries switch to each specialist's designated recovery strategy (only XAG has one); open positions untouched
-    risk_per_trade_pct: float = 0.005  # 0.5% per trade for high-frequency scalping
+    risk_per_trade_pct: float = 0.005  # 0.5% base risk per trade (M5 scalping; floor of 0.5%-3% band)
+    risk_per_trade_m15_pct: float = 0.015  # 1.5% base risk per trade (M15 specialists; inside 0.5%-3% band)
+    max_risk_per_trade_pct: float = 0.03  # 3.0% hard max risk cap per trade (allows 0.01 XAU normal ATR SL on ~$390 account without exceeding 3%)
     min_rr_ratio: float = 1.3        # Minimum 1:1.3 Risk-to-Reward ratio
     # 2026-11-09 sweep (research/strategy-sweep.md): RR 2.5 was the only setting
     # that improved both in-sample (+0.098R) and out-of-sample (+0.171R).
@@ -46,6 +74,33 @@ class TradingConfig(BaseSettings):
     # validation; open positions keep their SL/TP management. Flip via env
     # ETH_ENTRIES_ENABLED=true to re-enable without a code change.
     eth_entries_enabled: bool = False
+    # 2026-11-23 URGENT (demo): UKOIL/XNG cadence-pacer forced unvalidated M5
+    # entries with UNVERIFIED contract_size -> oversized lots. UKOIL 2 live
+    # trades lost -$189 (0.17-0.2 lot on a ~$467 account). Pause new entries
+    # (blocks BOTH strategy and pacer) until contract_size is verified against
+    # MT5 and a strategy passes validation. Open positions keep SL/TP management.
+    # Re-enable via env UKOIL_ENTRIES_ENABLED=true / XNG_ENTRIES_ENABLED=true.
+    ukoil_entries_enabled: bool = False
+    xng_entries_enabled: bool = False
+    # 2026-11-26 (demo): live closed orders show the M15 FX/metal specialists have
+    # no validated edge (n<=7 each in ~60d backtest) and min-lot risk exceeds the
+    # per-trade budget on a ~$400 account (EUR 0.05 / GBP 0.04 lot, both stopped out).
+    # Pause NEW entries (open positions keep SL/TP management). Re-enable via env
+    # EUR_ENTRIES_ENABLED / GBP_ENTRIES_ENABLED / XAG_ENTRIES_ENABLED / XPT_ENTRIES_ENABLED=true
+    # once qualabinance validates the strategy on a longer history.
+    eur_entries_enabled: bool = False
+    gbp_entries_enabled: bool = False
+    xag_entries_enabled: bool = False
+    xpt_entries_enabled: bool = False
+    # 2026-11-27 (demo): Gold cadence pacer fired 6 consecutive falling-knife BUY
+    # losses (-$47.36 in 2h, RSI 18-34, -2.9 ATR below EMA20) because HTF EMA200
+    # lagged a $45 reversal. Disable blind pacer on Gold; re-enable via
+    # GOLD_PACER_ENABLED=true if ever needed.
+    gold_pacer_enabled: bool = False
+    entry_quality_gate_enabled: bool = True  # EMA20/50 trend + anti-falling-knife + RSI + closed-bar candle gate
+    sr_obstacle_gate_enabled: bool = True    # Block BUY within 1.0*ATR under swing resistance / SELL above support
+    loss_streak_cooldown_2_sec: int = 1800   # 30m pause after 2 consecutive losses
+    loss_streak_cooldown_3_sec: int = 3600   # 60m pause after 3+ consecutive losses
     cadence_pacer_enabled: bool = True # Ensures orders every 5-10 minutes per active asset
     min_entry_interval_sec: int = 300  # 5-minute cadence interval (300 seconds = 1 M5 bar)
     
@@ -85,6 +140,20 @@ class TradingConfig(BaseSettings):
     spread_quote_max_age_sec: int = 30
     max_entry_spread_xauusd: float = 0.80     # ~2-3x a normal 0.25-0.40 gold spread
     max_chase_atr: float = 2.0                # block entries extended more than this from EMA20
+    # GB-118 gap patches. Env names: HARD_DAILY_LOSS_CAP_PCT, HARD_MAX_DD_PCT,
+    # SPREAD_CAP_MULTIPLIER, XAU_NORMAL_SPREAD, BTC_NORMAL_SPREAD,
+    # X_RADAR_SIGNAL_PATH, X_RADAR_TTL_SEC. MAX_RISK_PER_TRADE_PCT already maps
+    # to max_risk_per_trade_pct. Legacy defaults above stay so unit tests keep
+    # the 0.5%/1.5%/3% band and the 5% daily cutoff.
+    hard_daily_loss_cap_pct: float = 0.03
+    hard_max_dd_pct: float = 0.12
+    spread_cap_enabled: bool = True
+    spread_cap_multiplier: float = 2.5
+    xau_normal_spread: float = 0.25
+    btc_normal_spread: float = 12.0
+    news_spike_breaker_enabled: bool = True
+    x_radar_signal_path: str = ""
+    x_radar_ttl_sec: int = 900
 
     # Loop & Observation settings
     loop_interval_sec: int = 10       # Poll every 10 seconds for high-frequency scalping

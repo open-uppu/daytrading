@@ -58,7 +58,9 @@ class DailySessionTracker:
         hard_target_pct: float = None,
         max_loss_pct: float = None,
         derisk_factor: float = None,
-        profit_lock_enabled: bool = None
+        profit_lock_enabled: bool = None,
+        hard_daily_loss_cap_pct: float = None,
+        hard_max_dd_pct: float = None,
     ):
         self.session_date: date = datetime.now(timezone.utc).date()
         self.starting_balance: float = starting_balance
@@ -70,6 +72,12 @@ class DailySessionTracker:
             config.daily_profit_lock_enabled if profit_lock_enabled is None else profit_lock_enabled
         )
         self.loss_cutoff_enabled: bool = bool(config.daily_max_loss_cutoff_enabled)
+        self.hard_daily_loss_cap_pct: float = (
+            config.hard_daily_loss_cap_pct if hard_daily_loss_cap_pct is None else hard_daily_loss_cap_pct
+        )
+        self.hard_max_dd_pct: float = (
+            config.hard_max_dd_pct if hard_max_dd_pct is None else hard_max_dd_pct
+        )
 
         self.target_profit_usd: float = self.starting_balance * self.target_pct
         self.hard_target_profit_usd: float = self.starting_balance * self.hard_target_pct
@@ -79,6 +87,9 @@ class DailySessionTracker:
         self.trades_count_today: int = 0
         self.wins_count_today: int = 0
         self.losses_count_today: int = 0
+        self.peak_equity: float = float(starting_balance)
+        self.last_equity: float = float(starting_balance)
+        self.last_balance: float = float(starting_balance)
 
     def check_new_session(self, current_balance: float) -> None:
         """Resets session stats if a new UTC day has started."""
@@ -94,6 +105,42 @@ class DailySessionTracker:
             self.trades_count_today = 0
             self.wins_count_today = 0
             self.losses_count_today = 0
+            self.peak_equity = float(current_balance)
+            self.last_equity = float(current_balance)
+            self.last_balance = float(current_balance)
+
+    def observe_equity(self, equity: float, balance: Optional[float] = None) -> None:
+        """Track peak equity/balance and the latest mark for daily-loss and max-DD guards."""
+        try:
+            equity_f = float(equity)
+        except (TypeError, ValueError):
+            return
+        if not (equity_f == equity_f):
+            return
+        balance_f = equity_f
+        if balance is not None:
+            try:
+                balance_f = float(balance)
+            except (TypeError, ValueError):
+                balance_f = equity_f
+        self.last_equity = equity_f
+        self.last_balance = balance_f
+        peak_mark = max(equity_f, balance_f)
+        if peak_mark > self.peak_equity:
+            self.peak_equity = peak_mark
+
+    def _daily_loss_frac(self) -> float:
+        if self.starting_balance <= 0:
+            return 0.0
+        equity_loss = (self.starting_balance - self.last_equity) / self.starting_balance
+        closed_loss = (-self.closed_pnl_today / self.starting_balance) if self.closed_pnl_today < 0 else 0.0
+        return max(equity_loss, closed_loss, 0.0)
+
+    def _drawdown_frac(self) -> float:
+        if self.peak_equity <= 0:
+            return 0.0
+        trough = min(self.last_equity, self.last_balance)
+        return max((self.peak_equity - trough) / self.peak_equity, 0.0)
 
     def record_closed_trade(self, profit_usd: float) -> None:
         """Records a realized trade outcome."""
@@ -156,6 +203,22 @@ class DailySessionTracker:
                 f"-{self.max_loss_usd:.2f} USD (-{self.max_loss_pct*100:.1f}%). "
                 f"Trading ceased for safety!"
             )
+
+        if self.hard_daily_loss_cap_pct and self.hard_daily_loss_cap_pct > 0:
+            loss_frac = self._daily_loss_frac()
+            if loss_frac >= self.hard_daily_loss_cap_pct:
+                return False, (
+                    f"HARD_DAILY_LOSS_CAP: Daily loss {loss_frac*100:.2f}% reached the hard cap of "
+                    f"-{self.hard_daily_loss_cap_pct*100:.1f}%. New entries blocked."
+                )
+
+        if self.hard_max_dd_pct and self.hard_max_dd_pct > 0:
+            dd_frac = self._drawdown_frac()
+            if dd_frac >= self.hard_max_dd_pct:
+                return False, (
+                    f"HARD_MAX_DD: Peak-to-trough drawdown {dd_frac*100:.2f}% reached the hard halt of "
+                    f"{self.hard_max_dd_pct*100:.1f}% from peak {self.peak_equity:.2f}. New entries blocked."
+                )
             
         if self.profit_lock_enabled and self.is_target_reached:
             return True, (
@@ -201,11 +264,13 @@ class RiskManager:
         max_lot: Optional[float] = None,
         min_sl_dist: Optional[float] = None,
         risk_pct: Optional[float] = None,
+        max_risk_pct: Optional[float] = None,
         min_rr: Optional[float] = None,
         target_rr: Optional[float] = None
     ):
         self.session_tracker = session_tracker or DailySessionTracker(config.initial_balance)
         self.risk_pct = risk_pct if risk_pct is not None else 0.01
+        self.max_risk_pct = max_risk_pct  # optional hard % ceiling per trade (e.g. 0.03 = 3%)
         self.min_rr = min_rr if min_rr is not None else getattr(config, "min_rr_ratio", 1.3)
         self.target_rr = target_rr if target_rr is not None else 2.0
         self.contract_size = contract_size if contract_size is not None else config.contract_size
@@ -306,9 +371,20 @@ class RiskManager:
 
         potential_loss = lot_size * sl_dist * self.contract_size
 
-        # The broker's min lot can force a risk far above budget on a small account (e.g. 0.01 XAU vs a $2 budget)
+        # The broker's min lot can force a risk above the target budget on a small account.
+        # When max_risk_pct is configured (e.g. 0.5%-3% band), cap actual risk at that hard %
+        # of equity; otherwise fall back to MAX_RISK_OVERSHOOT * risk_budget.
         risk_budget = equity * self.risk_pct * extra_multiplier
-        if risk_budget > 0 and potential_loss > self.MAX_RISK_OVERSHOOT * risk_budget:
+        if self.max_risk_pct is not None:
+            max_allowed_loss = equity * self.max_risk_pct * extra_multiplier
+            if max_allowed_loss > 0 and potential_loss > max_allowed_loss:
+                actual_pct = (potential_loss / equity * 100.0) if equity > 0 else 0.0
+                cap_pct = self.max_risk_pct * extra_multiplier * 100.0
+                return False, (
+                    f"Min-lot risk ${potential_loss:.2f} ({actual_pct:.2f}%) exceeds max per-trade budget "
+                    f"${max_allowed_loss:.2f} ({cap_pct:.1f}% cap)"
+                ), 0.0
+        elif risk_budget > 0 and potential_loss > self.MAX_RISK_OVERSHOOT * risk_budget:
             return False, (
                 f"Min-lot risk ${potential_loss:.2f} is {potential_loss / risk_budget:.1f}x the "
                 f"${risk_budget:.2f} per-trade budget (account too small for this stop distance)"

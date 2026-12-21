@@ -6,9 +6,10 @@ Provides the abstract lifecycle and execution core for asset-specific specialist
 from typing import Dict, Any, Optional, Tuple
 from abc import ABC, abstractmethod
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
+import os
 import pandas as pd
 
 from config import config
@@ -126,7 +127,14 @@ class BaseSpecialistAgent(ABC):
         self.session_tracker.trades_count_today = _dts["trades_count_today"]
         self.session_tracker.wins_count_today = _dts["wins_count_today"]
         self.session_tracker.losses_count_today = _dts["losses_count_today"]
-        trade_risk = getattr(config, "risk_per_trade_pct", 0.005) if self.timeframe == "M5" else 0.015
+        trade_risk = (
+            getattr(config, "risk_per_trade_pct", 0.005)
+            if self.timeframe == "M5"
+            else getattr(config, "risk_per_trade_m15_pct", 0.015)
+        )
+        max_trade_risk = getattr(config, "max_risk_per_trade_pct", 0.03)
+        if max_trade_risk and trade_risk > max_trade_risk:
+            trade_risk = max_trade_risk
         target_rr = getattr(config, "target_rr_ratio", 1.5) if self.timeframe == "M5" else 2.0
         self.risk_manager = RiskManager(
             session_tracker=self.session_tracker,
@@ -135,6 +143,7 @@ class BaseSpecialistAgent(ABC):
             max_lot=self.max_lot,
             min_sl_dist=self.min_sl_dist,
             risk_pct=trade_risk,
+            max_risk_pct=max_trade_risk,
             target_rr=target_rr
         )
 
@@ -148,6 +157,12 @@ class BaseSpecialistAgent(ABC):
         self.last_ml_confidence: Optional[float] = None
         self.iteration_count: int = 0
         self.known_closed_tickets: set = set(_dts["known_closed_tickets"])
+        self.consecutive_losses: int = int(_dts.get("consecutive_losses", 0) or 0)
+        _last_loss_iso = _dts.get("last_loss_time")
+        try:
+            self.last_loss_time: Optional[datetime] = datetime.fromisoformat(_last_loss_iso) if _last_loss_iso else None
+        except (TypeError, ValueError):
+            self.last_loss_time = None
         self.trailed_tickets: set = set()
         self.position_open_times: Dict[int, datetime] = {}
         self.exit_reasons: Dict[int, str] = {}
@@ -191,6 +206,12 @@ class BaseSpecialistAgent(ABC):
                 be_level = self.be_sl_levels.pop(ticket, None)
                 pnl = t.get("profit", t.get("pnl_usd", 0.0))
                 self.session_tracker.record_closed_trade(pnl)
+                if pnl < 0:
+                    self.consecutive_losses += 1
+                    self.last_loss_time = datetime.now(timezone.utc)
+                elif pnl > 0:
+                    self.consecutive_losses = 0
+                    self.last_loss_time = None
                 save_daily_trade_state(self.daily_trade_state_file, {
                     "date": datetime.now(timezone.utc).date().isoformat(),
                     "closed_pnl_today": self.session_tracker.closed_pnl_today,
@@ -198,6 +219,8 @@ class BaseSpecialistAgent(ABC):
                     "wins_count_today": self.session_tracker.wins_count_today,
                     "losses_count_today": self.session_tracker.losses_count_today,
                     "known_closed_tickets": list(self.known_closed_tickets),
+                    "consecutive_losses": self.consecutive_losses,
+                    "last_loss_time": self.last_loss_time.isoformat() if self.last_loss_time else None,
                 })
                 current_bal = self.session_tracker.starting_balance + self.session_tracker.closed_pnl_today
                 logger.info(
@@ -498,6 +521,310 @@ class BaseSpecialistAgent(ABC):
             return f"CHASE_BLOCKED: price is {-dist:.2f} ATR below EMA20 (limit {limit:.1f})"
         return None
 
+    def _loss_cooldown_block_reason(self, now: Optional[datetime] = None) -> Optional[str]:
+        """Pause new entries after consecutive SL losses to avoid machine-gunning into a reversal."""
+        if self.consecutive_losses < 2 or self.last_loss_time is None:
+            return None
+        cooldown_sec = (
+            int(getattr(config, "loss_streak_cooldown_3_sec", 3600))
+            if self.consecutive_losses >= 3
+            else int(getattr(config, "loss_streak_cooldown_2_sec", 1800))
+        )
+        if cooldown_sec <= 0:
+            return None
+        ref_now = now or datetime.now(timezone.utc)
+        last_ts = self.last_loss_time
+        if last_ts.tzinfo is None:
+            last_ts = last_ts.replace(tzinfo=timezone.utc)
+        elapsed = (ref_now - last_ts).total_seconds()
+        if elapsed < cooldown_sec:
+            remaining = int(cooldown_sec - elapsed)
+            return (
+                f"LOSS_COOLDOWN_ACTIVE: {self.consecutive_losses} consecutive losses; "
+                f"cooling down {remaining}s / {cooldown_sec}s"
+            )
+        return None
+
+    def _entry_quality_block_reason(
+        self,
+        action: str,
+        df_main: pd.DataFrame,
+        price: float,
+        ema_20: float,
+        ema_50: float,
+        atr: float,
+        rsi: float,
+    ) -> Optional[str]:
+        """Enforce short-term trend alignment, anti-falling-knife, RSI bounds, and closed-bar confirmation."""
+        if not getattr(config, "entry_quality_gate_enabled", True):
+            return None
+        if self.timeframe != "M5":
+            return None  # M15 Strategy D has its own MTF trend rules (backtest: +0.284R raw vs +0.216R gated)
+        if action not in ("BUY", "SELL") or atr <= 0:
+            return None
+
+        # 1. Short-term trend alignment for trend specialists (do not buy into EMA20 < EMA50 crash)
+        if self.strategy_type == "trend":
+            if action == "BUY" and ema_20 < ema_50:
+                return f"ENTRY_QUALITY_BLOCKED: BUY counter to short-term downtrend (EMA20 {ema_20:.2f} < EMA50 {ema_50:.2f})"
+            if action == "SELL" and ema_20 > ema_50:
+                return f"ENTRY_QUALITY_BLOCKED: SELL counter to short-term uptrend (EMA20 {ema_20:.2f} > EMA50 {ema_50:.2f})"
+
+        # 2. Anti-falling-knife / anti-exhaustion distance from EMA20 + RSI bounds
+        dist_atr = (price - ema_20) / atr
+        if action == "BUY":
+            if dist_atr < -0.8:
+                return f"ENTRY_QUALITY_BLOCKED: falling-knife BUY ({dist_atr:.2f} ATR below EMA20)"
+            if rsi < 42.0:
+                return f"ENTRY_QUALITY_BLOCKED: weak bullish momentum (RSI {rsi:.1f} < 42)"
+            if rsi > 68.0:
+                return f"ENTRY_QUALITY_BLOCKED: overbought BUY exhaustion (RSI {rsi:.1f} > 68)"
+        else:
+            if dist_atr > 0.8:
+                return f"ENTRY_QUALITY_BLOCKED: parabolic-surge SELL (+{dist_atr:.2f} ATR above EMA20)"
+            if rsi > 58.0:
+                return f"ENTRY_QUALITY_BLOCKED: weak bearish momentum (RSI {rsi:.1f} > 58)"
+            if rsi < 32.0:
+                return f"ENTRY_QUALITY_BLOCKED: oversold SELL exhaustion (RSI {rsi:.1f} < 32)"
+
+        # 3. Last closed candle must not be a strong opposite impulse bar
+        if df_main is not None and len(df_main) >= 3:
+            closed = df_main.iloc[-2]
+            o_p = float(closed["open"])
+            h_p = float(closed["high"])
+            l_p = float(closed["low"])
+            c_p = float(closed["close"])
+            rng = max(h_p - l_p, 1e-9)
+            body_ratio = abs(c_p - o_p) / rng
+            pat = analyze_candlestick_patterns(closed)
+            if action == "BUY" and c_p < o_p and body_ratio > 0.50 and float(pat.get("lower_wick_ratio", 0.0)) < 0.30:
+                return f"ENTRY_QUALITY_BLOCKED: last closed bar is a strong bearish dump (body {body_ratio:.0%})"
+            if action == "SELL" and c_p > o_p and body_ratio > 0.50 and float(pat.get("upper_wick_ratio", 0.0)) < 0.30:
+                return f"ENTRY_QUALITY_BLOCKED: last closed bar is a strong bullish surge (body {body_ratio:.0%})"
+        return None
+
+    def _sr_obstacle_block_reason(
+        self,
+        action: str,
+        df_main: pd.DataFrame,
+        price: float,
+        atr: float,
+    ) -> Optional[str]:
+        """Block BUY right under intraday swing resistance or SELL right above swing support (Room-to-Run)."""
+        if not getattr(config, "sr_obstacle_gate_enabled", True):
+            return None
+        if action not in ("BUY", "SELL") or df_main is None or len(df_main) < 15 or atr <= 0:
+            return None
+
+        recent = df_main.iloc[:-1].tail(80)  # closed bars only
+        highs = recent["high"].values
+        lows = recent["low"].values
+        win = 5
+        if len(recent) < 2 * win + 1:
+            return None
+
+        swing_highs = []
+        swing_lows = []
+        for i in range(win, len(recent) - win):
+            if all(highs[i] >= highs[i - j] for j in range(1, win + 1)) and all(highs[i] >= highs[i + j] for j in range(1, win + 1)):
+                swing_highs.append(float(highs[i]))
+            if all(lows[i] <= lows[i - j] for j in range(1, win + 1)) and all(lows[i] <= lows[i + j] for j in range(1, win + 1)):
+                swing_lows.append(float(lows[i]))
+
+        min_room = 1.0 * atr
+        if action == "BUY":
+            above = [h for h in swing_highs if h > price]
+            if above:
+                nearest_res = min(above)
+                if (nearest_res - price) < min_room:
+                    return (
+                        f"SR_OBSTACLE_BLOCKED: BUY too close to swing resistance {nearest_res:.2f} "
+                        f"(room ${nearest_res - price:.2f} < 1.0 ATR ${min_room:.2f})"
+                    )
+        else:
+            below = [l for l in swing_lows if l < price]
+            if below:
+                nearest_sup = max(below)
+                if (price - nearest_sup) < min_room:
+                    return (
+                        f"SR_OBSTACLE_BLOCKED: SELL too close to swing support {nearest_sup:.2f} "
+                        f"(room ${price - nearest_sup:.2f} < 1.0 ATR ${min_room:.2f})"
+                    )
+        return None
+
+    def _quote_spread(self) -> Optional[float]:
+        """Return current bid/ask spread, or None when the feed is unavailable."""
+        getter = getattr(self.broker, "get_quote", None)
+        if not callable(getter):
+            return None
+        try:
+            quote = getter(self.symbol)
+        except Exception as exc:
+            logger.warning("[SPREAD-CAP] quote lookup failed: %s", exc)
+            return None
+        if not quote:
+            return None
+        bid = quote.get("bid")
+        ask = quote.get("ask")
+        if bid is None or ask is None:
+            return None
+        try:
+            spread = float(ask) - float(bid)
+        except (TypeError, ValueError):
+            return None
+        if spread < 0:
+            return None
+        return spread
+
+    def _normal_spread_for_symbol(self) -> float:
+        symbol = str(self.symbol or "").upper()
+        if "BTC" in symbol:
+            return float(getattr(config, "btc_normal_spread", 12.0))
+        return float(getattr(config, "xau_normal_spread", 0.25))
+
+    def _hard_spread_cap_block(self) -> Optional[Dict[str, Any]]:
+        """Block new entries when spread exceeds multiplier * normal. Fail-open if feed is down."""
+        if not getattr(config, "spread_cap_enabled", True):
+            return None
+        spread = self._quote_spread()
+        if spread is None:
+            return None
+        multiplier = float(getattr(config, "spread_cap_multiplier", 2.5))
+        cap = self._normal_spread_for_symbol() * multiplier
+        if spread > cap:
+            return self._gate_result(
+                "SPREAD_CAP",
+                f"SPREAD_CAP: {spread:.4f} > cap {cap:.4f} ({multiplier:.2f}x normal)",
+            )
+        return None
+
+    def _radar_signal_path(self) -> Path:
+        configured = str(getattr(config, "x_radar_signal_path", "") or os.getenv("X_RADAR_SIGNAL_PATH", "")).strip()
+        if configured:
+            return Path(configured)
+        journal = Path(self.journal_dir)
+        if journal.name.lower() in {
+            "xauusd", "btcusd", "ethusd", "xagusd", "gbpusd", "eurusd", "xptusd", "ukoil", "xngusd"
+        }:
+            return journal.parent / "x_radar_signal.json"
+        return journal / "x_radar_signal.json"
+
+    def _parse_radar_time(self, value: Any) -> Optional[datetime]:
+        text = str(value or "").strip()
+        if not text:
+            return None
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
+        try:
+            parsed = datetime.fromisoformat(text)
+        except ValueError:
+            return None
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed
+
+    def _radar_symbol_keys(self) -> list:
+        raw = str(self.symbol or "").strip()
+        upper = raw.upper()
+        keys = [raw, upper]
+        if upper.endswith("C") and len(upper) > 1:
+            keys.append(upper[:-1])
+        else:
+            keys.append(upper + "C")
+            keys.append(upper + "c")
+        if "XAU" in upper:
+            keys.extend(["XAUUSDc", "XAUUSD", "XAU"])
+        if "BTC" in upper:
+            keys.extend(["BTCUSDc", "BTCUSD", "BTC"])
+        seen = []
+        for key in keys:
+            if key and key not in seen:
+                seen.append(key)
+        return seen
+
+    def _pair_pauses_entries(self, state: Any) -> bool:
+        if not isinstance(state, dict):
+            return False
+        status = str(state.get("status") or "").strip().lower()
+        severity = str(state.get("severity") or "").strip().lower()
+        pause_entries = state.get("pause_entries")
+        if status == "pause":
+            return True
+        if severity in {"high", "critical"}:
+            return True
+        if pause_entries is True or str(pause_entries).strip().lower() in {"1", "true", "yes"}:
+            return True
+        return False
+
+    def _news_spike_block(self) -> Optional[Dict[str, Any]]:
+        """Fail-open news-spike circuit breaker reading x_radar_signal.json."""
+        if not getattr(config, "news_spike_breaker_enabled", True):
+            return None
+        try:
+            path = self._radar_signal_path()
+            if not path.exists():
+                return None
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                return None
+            now = datetime.now(timezone.utc)
+            expires_at = self._parse_radar_time(payload.get("expires_at"))
+            if expires_at is not None and now > expires_at:
+                return None
+            updated_at = self._parse_radar_time(payload.get("updated_at"))
+            ttl = int(getattr(config, "x_radar_ttl_sec", 900) or 900)
+            env_ttl = os.getenv("X_RADAR_TTL_SEC", "").strip()
+            if env_ttl:
+                try:
+                    ttl = int(env_ttl)
+                except ValueError:
+                    pass
+            if updated_at is not None and (now - updated_at) > timedelta(seconds=max(ttl, 0)):
+                return None
+            if expires_at is None and updated_at is None:
+                return None
+
+            top_severity = str(payload.get("severity") or "").strip().lower()
+            top_pause = payload.get("pause_entries")
+            triggered = top_severity in {"high", "critical"} or top_pause is True or str(top_pause).strip().lower() in {
+                "1", "true", "yes"
+            }
+            pair_state = None
+            pairs = payload.get("pairs") or {}
+            if isinstance(pairs, dict):
+                for key in self._radar_symbol_keys():
+                    if key in pairs:
+                        pair_state = pairs.get(key)
+                        break
+                    for pair_key, value in pairs.items():
+                        if str(pair_key).upper() == str(key).upper():
+                            pair_state = value
+                            break
+                    if pair_state is not None:
+                        break
+            if self._pair_pauses_entries(pair_state):
+                triggered = True
+            if not triggered:
+                return None
+            headline = ""
+            reason = ""
+            status = ""
+            severity = top_severity
+            if isinstance(pair_state, dict):
+                headline = str(pair_state.get("headline") or "")
+                reason = str(pair_state.get("reason") or "")
+                status = str(pair_state.get("status") or "")
+                severity = str(pair_state.get("severity") or severity)
+            pause_reason = (
+                f"NEWS_SPIKE_PAUSE: หยุดเปิดออเดอร์ใหม่ / pause new entries for {self.symbol} "
+                f"(status={status or 'n/a'} severity={severity or 'n/a'} headline={headline or 'n/a'} "
+                f"reason={reason or 'radar pause'})"
+            )
+            return self._gate_result("NEWS_SPIKE_PAUSE", pause_reason)
+        except Exception as exc:
+            logger.warning("[NEWS-SPIKE] fail-open: %s", exc)
+            return None
+
     def _spread_block(
         self,
         action: str,
@@ -601,6 +928,19 @@ class BaseSpecialistAgent(ABC):
     def step(self, allow_new_entry: bool = True, risk_band: str = "NORMAL") -> Dict[str, Any]:
         """
         Executes one complete autonomous analysis and execution cycle for this asset.
+        Readiness logging is observational only and cannot change the returned decision.
+        """
+        result = self._step_cycle(allow_new_entry=allow_new_entry, risk_band=risk_band)
+        try:
+            from agents.entry_readiness import log_specialist_readiness
+            log_specialist_readiness(self, result)
+        except Exception as exc:
+            logger.debug("entry readiness hook skipped: %s", exc)
+        return result
+
+    def _step_cycle(self, allow_new_entry: bool = True, risk_band: str = "NORMAL") -> Dict[str, Any]:
+        """
+        Executes one complete autonomous analysis and execution cycle for this asset.
         """
         self.iteration_count += 1
         self.last_ml_confidence = None
@@ -614,6 +954,7 @@ class BaseSpecialistAgent(ABC):
         current_balance = account_info["balance"]
         current_equity = account_info["equity"]
         self.session_tracker.check_new_session(current_balance)
+        self.session_tracker.observe_equity(current_equity, current_balance)
         summary = self.session_tracker.get_summary()
 
         # 3. Check Open Positions for this Symbol & Manage them (Dynamic BE, Trailing, Smart Exit)
@@ -673,6 +1014,14 @@ class BaseSpecialistAgent(ABC):
                 "positions": symbol_positions,
                 "session_summary": summary
             }
+
+        news_spike = self._news_spike_block()
+        if news_spike:
+            logger.info(f"{prefix} [NEWS-SPIKE] {news_spike['reason']}")
+            news_spike["session_summary"] = summary
+            news_spike["position"] = symbol_positions[0] if symbol_positions else None
+            news_spike["positions"] = symbol_positions
+            return news_spike
 
         news_status = {"blackout": False, "derisk": False, "reason": "disabled"}
         if getattr(config, "news_blackout_enabled", True):
@@ -856,6 +1205,20 @@ class BaseSpecialistAgent(ABC):
                     "session_summary": summary
                 }
 
+        # 7a. Consecutive-loss cooldown brake (prevents rapid-fire losses into a reversal)
+        cooldown_reason = self._loss_cooldown_block_reason()
+        if cooldown_reason:
+            logger.info(f"{prefix} [LOSS-COOLDOWN] {cooldown_reason}")
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "LOSS_COOLDOWN_ACTIVE",
+                "action": "HOLD",
+                "reason": cooldown_reason,
+                "session_summary": summary,
+            }
+
         rejection_reason = self._rejection_wick_block_reason(action, df_main, current_price)
         if rejection_reason:
             logger.info(f"{prefix} [REJECTION-GATE] {rejection_reason}")
@@ -865,6 +1228,30 @@ class BaseSpecialistAgent(ABC):
                 "iteration": self.iteration_count,
                 "status": "REJECTION_WICK_BLOCKED",
                 "reason": rejection_reason,
+                "session_summary": summary,
+            }
+
+        quality_reason = self._entry_quality_block_reason(action, df_main, current_price, ema_20, ema_50, atr, rsi)
+        if quality_reason:
+            logger.info(f"{prefix} [ENTRY-QUALITY-GATE] {quality_reason}")
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "ENTRY_QUALITY_BLOCKED",
+                "reason": quality_reason,
+                "session_summary": summary,
+            }
+
+        sr_reason = self._sr_obstacle_block_reason(action, df_main, current_price, atr)
+        if sr_reason:
+            logger.info(f"{prefix} [SR-GATE] {sr_reason}")
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "SR_OBSTACLE_BLOCKED",
+                "reason": sr_reason,
                 "session_summary": summary,
             }
 
@@ -996,6 +1383,12 @@ class BaseSpecialistAgent(ABC):
                 "reason": risk_reason,
                 "session_summary": summary
             }
+
+        hard_spread = self._hard_spread_cap_block()
+        if hard_spread:
+            logger.info(f"{prefix} [SPREAD-CAP] {hard_spread['reason']}")
+            hard_spread["session_summary"] = summary
+            return hard_spread
 
         spread_block = self._spread_block(action, current_price, sl_candidate, tp_candidate, news_status.get("reason", ""))
         if spread_block:

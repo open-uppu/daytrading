@@ -1,0 +1,67 @@
+KPI Falsification & Quantitative Probability Study (incorporating ALL 5 Free GitHub Pattern Repos)
+
+WORK ONLY inside D:\workspace\open-uppu\trader\daytrad\research\kpi_falsification_5repos (this folder).
+You may READ (read-only) ..\stress_test_all_strategies\results.json, ..\stress_test_all_strategies\CONFLICT_AUDIT.md, ..\stress_test_all_strategies\all_strategies_sim.py, and ..\stress_test_100pct\report.json (and simulator.py) for consistent contract math and baseline calibration.
+
+STRICT ISOLATION & SAFETY RULES:
+- Do NOT modify, create, or delete any file outside this folder.
+- Do NOT touch live Docker containers (agentic_squad_agent_cent, agentic_mt5_bridge, x_radar_sidecar).
+- Do NOT modify live agents/, risk/, go-trader/, or .env files.
+- Do NOT run git commit or git push.
+- Do NOT touch other Herdr tabs. Never print secrets.
+- In PowerShell, avoid escaped double quotes inside double quotes; use @' ... '@ here-strings.
+
+MANDATORY 6-STEP CLOSED-LOOP WORKFLOW:
+1. Plan: Read the existing stress test outputs first, then write PLAN.md covering (1) plan, (2) defined outcomes, and (3) upfront unit tests & verification criteria BEFORE writing simulator code.
+2. Define outcomes clearly in PLAN.md.
+3. Set unit tests / verification criteria upfront.
+4. Execute: Implement kpi_probability_sim.py, test_kpi_probability_sim.py, and run the simulation to generate results.json and FALSIFICATION_REPORT.md.
+5. Verify: Run pytest on test_kpi_probability_sim.py, run a determinism check (two independent runs produce byte-identical or exact-match numerical results), and inspect results.json and FALSIFICATION_REPORT.md for mathematical sanity.
+6. Loop: If ANY test fails or ANY number/classification looks inconsistent, fix and re-verify until 100% pass.
+
+ACCOUNT & CONTRACT SPECIFICATION (Exness Standard Cent #184241278):
+- Starting capital: 1,019.00 USC (current live cent balance; also reference the 2,000 THB / ~5,800 USC starting plan and include a brief sensitivity note on 0.01 min-lot quantization at 1,019 USC vs 5,800 USC).
+- Symbols: XAUUSDc and BTCUSDc (aggregate = mean across both symbols; also save per-symbol stats in results.json).
+- Contract math: consistent with ..\stress_test_all_strategies\all_strategies_sim.py (min lot 0.01, leverage 1:2000, stop-out equity <= 0, XAUUSDc 1 oz/lot -> 1.00 lot = 100 USC per $1 move; BTCUSDc 0.01 BTC/lot -> 1.00 lot = 1 USC per $1 move).
+- Monte Carlo: Deterministic seed 20261221, >= 1,000 paths (use 1,000 paths per config x symbol x regime) x 30 trading days.
+
+5 EXPLICIT MARKET REGIMES (model each explicitly with transparent, justified parameters):
+1. normal_mixed: Normal mixed market (realistic mix of trend & ranging days, normal spread).
+2. sideways_ranging: Sideways / Ranging chop (low trend probability, mean-reversion favored, trend bot mostly HOLDs or gets chopped).
+3. high_volatility_whipsaw: High Volatility / Whipsaw (elevated fakeouts & stop-hunts, poor momentum follow-through).
+4. news_event_spike: News Event Spike (flash spikes with slippage through SL and sudden spread blowouts).
+5. low_liquidity_wide_spread: Low Liquidity / Wide Spread (3x-10x spreads eroding effective R:R and increasing cost drag).
+
+8 EXPLICIT CONFIGURATIONS TO COMPARE SIDE-BY-SIDE ACROSS ALL 5 REGIMES:
+1. baseline: Current MTF_Momentum_Cross_D 6-gate bot (calibrated to Family 1 EMA/MTF Trend Following in stress_test_all_strategies).
+2. baseline_plus_ta_patterns: Baseline + AdventuresInDataScience/ta_patterns (300 point-in-time detectors: 106 candlestick + 194 chart incl. harmonic/busted/volume; honest incremental confluence lift, lower trade count from filtering, mild noise/overfitting penalty if unfiltered).
+3. baseline_plus_smart_money_concepts: Baseline + joshyattridge/smart-money-concepts (SMC/ICT: FVG, BOS, CHoCH, Order Blocks with volume strength + mitigation tracking, Liquidity; honest improvement on mitigated OB/FVG quality + guarded HOLD-day setups, while still vulnerable to wide spreads & spikes).
+4. baseline_plus_algovision: Baseline + OrenRachamim/AlgoVision (classic chart patterns with multi-scale pivot dedup + forming/confirmed/failed/expired lifecycle gating; reduces premature/failed entries and whipsaw stop-outs, slightly fewer trades).
+5. baseline_plus_trading_pattern_scanner: Baseline + white07S/TradingPatternScanner (classic chart patterns with Kalman / Savitzky-Golay / Wavelet denoising; reduces false pivots in whipsaw, small entry-lag drag on fast trends).
+6. baseline_plus_crypto_chart_patterns: Baseline + tysoncung/crypto-chart-patterns (crypto classic chart patterns + forward-return validation; ~100% overlap with existing 55 patterns -> negligible edge on XAUUSDc, tiny marginal filter on BTCUSDc, slight redundancy cost).
+7. baseline_plus_all_5_repos: Baseline + ALL 5 repos combined (MUST explicitly model pattern overlap, diminishing returns, conflicting votes / signal crowding across 300+ overlapping detectors, and false-signal/over-filtering penalty — do NOT naively sum individual lifts!).
+8. recommended_corrected: Baseline + Recommended Safe Parameter Corrections:
+   - Fixed risk/trade: 1.0% - 1.25% (e.g., 1.2% risk/trade, hard daily loss cap -3.0%, hard max drawdown guard)
+   - Hard spread cap: block entries when spread > 2.5x normal spread (protects low_liquidity_wide_spread)
+   - News-spike circuit breaker: pause entries during news-event spike windows (protects news_event_spike)
+   - Selective pattern integration ONLY: mitigated SMC/FVG + S/R Supply-Demand Bounce ONLY when baseline is HOLD (zero trend conflict), plus AlgoVision confirmed-only lifecycle & Kalman pivot denoising (skipping redundant crypto-chart-patterns and unfiltered 300-detector crowding)
+   - Statistically sound rolling/monthly KPI target (e.g., +15% to +30% monthly rolling target instead of +5%/day hard floor).
+
+REQUIRED METRICS FOR EVERY CONFIG x REGIME (aggregate + per-symbol):
+- Daily return distribution (%): P10, P25, P50, P75, P90, P95, mean, std
+- P(daily return < +5%)  [probability of KPI FAIL on a given day]
+- P(daily return >= +5%) [complement]
+- P(30-day streak without failing +5%/day) [all 30 days >= +5%]
+- P(daily return >= +500%) [to quantitatively falsify 500%/day as well]
+- P(30-day ruin) [stop-out equity <= 0]
+- Mean & median 30-day cumulative return (%), mean max drawdown (%)
+
+REQUIRED DELIVERABLES IN THIS FOLDER:
+1. PLAN.md
+2. kpi_probability_sim.py (runs cleanly via: python kpi_probability_sim.py; writes results.json and FALSIFICATION_REPORT.md)
+3. test_kpi_probability_sim.py (comprehensive pytest suite covering: math sanity, determinism across identical runs, regime boundary checks, all 5 repos explicitly represented in calculations, all 8 configs x 5 regimes present, no NaN/Inf, probability bounds [0, 1], complement identities, 30d streak <= 1d pass, all-5-combined diminishing returns / overlap vs selective recommended_corrected)
+4. results.json
+5. FALSIFICATION_REPORT.md (clear, honest falsification verdict on +5%/day and 500%/day; exact probability tables by regime; per-repo contribution table covering all 5 repos + all-5-combined diminishing-returns analysis; which market regimes break +5%/day fastest; concrete recommended parameter/filter corrections with exact numbers for daytrad).
+
+FINAL STEP:
+After all pytest tests pass and determinism is verified, send a concise handoff note via hc-note (check hc-note --help if needed) summarizing pytest pass count, key probabilities, and file paths.

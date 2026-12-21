@@ -29,6 +29,8 @@ type Result struct {
 	Bias       string  `json:"bias"`
 	Confidence float64 `json:"confidence"`
 	Category   string  `json:"category,omitempty"`
+	Status     string  `json:"status,omitempty"`
+	Mitigated  bool    `json:"mitigated,omitempty"`
 }
 
 // PatternInfo describes one catalogued detector.
@@ -115,6 +117,9 @@ func Detect(bars []Bar) (out *Result) {
 	}
 	copied := best
 	copied.Category = categoryOf(copied.Name)
+	if copied.Status == "" {
+		copied.Status = "confirmed"
+	}
 	return &copied
 }
 
@@ -167,6 +172,7 @@ func result(name string, confidence float64) *Result {
 		Bias:       meta[1],
 		Confidence: roundN(clamp(confidence, 0, 1), 3),
 		Category:   categoryOf(name),
+		Status:     "confirmed",
 	}
 }
 
@@ -519,6 +525,7 @@ func makeResult(name string, confidence float64) *Result {
 		Bias:       info.DefaultBias,
 		Confidence: roundN(clamp(confidence, 0, 1), 3),
 		Category:   info.Category,
+		Status:     "confirmed",
 	}
 }
 
@@ -595,7 +602,39 @@ func DetectAll(bars []Bar) (out []Result) {
 		hits = appendResults(hits, detectClassicContinuations(window, highs, lows, closes, swingHighs, swingLows)...)
 	}
 
+	applyLifecycle(hits, window)
 	return rankResults(hits)
+}
+
+func applyLifecycle(hits []Result, bars []Bar) {
+	if len(hits) == 0 || len(bars) == 0 {
+		return
+	}
+	last := bars[len(bars)-1]
+	prevHigh, prevLow := last.High, last.Low
+	if len(bars) >= 2 {
+		prevHigh = bars[len(bars)-2].High
+		prevLow = bars[len(bars)-2].Low
+	}
+	for i := range hits {
+		if hits[i].Status == "" {
+			hits[i].Status = "confirmed"
+		}
+		if hits[i].Mitigated {
+			hits[i].Status = "invalidated"
+			continue
+		}
+		switch hits[i].Name {
+		case "head_shoulders", "double_top", "triple_top":
+			if last.Close > last.Open && last.Close > prevHigh {
+				hits[i].Status = "forming"
+			}
+		case "inverse_head_shoulders", "double_bottom", "triple_bottom":
+			if last.Close < last.Open && last.Close < prevLow {
+				hits[i].Status = "forming"
+			}
+		}
+	}
 }
 
 func appendResults(dst []Result, items ...Result) []Result {
@@ -619,6 +658,13 @@ func rankResults(hits []Result) []Result {
 		if !ok {
 			best[item.Name] = item
 			order = append(order, item.Name)
+			continue
+		}
+		if prev.Mitigated && !item.Mitigated {
+			best[item.Name] = item
+			continue
+		}
+		if !prev.Mitigated && item.Mitigated {
 			continue
 		}
 		if item.Confidence > prev.Confidence {
