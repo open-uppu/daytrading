@@ -1,0 +1,3325 @@
+{
+  "meta": {
+    "start_usc": 5800.0,
+    "leverage": 2000.0,
+    "min_lot": 0.01,
+    "n_paths": 500,
+    "seed": 20261221,
+    "horizon_days": 30,
+    "symbols": {
+      "XAUUSDc": {
+        "price": 3668.08,
+        "spread": 0.25
+      },
+      "BTCUSDc": {
+        "price": 46262.18,
+        "spread": 12.0
+      }
+    },
+    "p_trend": {
+      "baseline": 0.38,
+      "wide_spread": 0.32,
+      "flash_spike": 0.28,
+      "whipsaw": 0.18,
+      "combined_worst": 0.15
+    },
+    "runtime_sec": 15.81
+  },
+  "per_symbol": {
+    "ema_mtf_trend": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 25.69,
+          "median_30d_return_pct": 24.62,
+          "max_dd_pct": 7.14,
+          "share_days_ge_5pct": 4.61,
+          "share_days_negative": 19.45,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": 1.99,
+          "median_final_equity_usc": 7228.2
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 13.43,
+          "median_30d_return_pct": 12.2,
+          "max_dd_pct": 8.06,
+          "share_days_ge_5pct": 4.2,
+          "share_days_negative": 15.81,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": 1.3,
+          "median_final_equity_usc": 6507.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -43.21,
+          "median_30d_return_pct": -45.55,
+          "max_dd_pct": 47.63,
+          "share_days_ge_5pct": 1.61,
+          "share_days_negative": 20.61,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -6.78,
+          "median_final_equity_usc": 3158.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -20.98,
+          "median_30d_return_pct": -20.01,
+          "max_dd_pct": 20.98,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 17.87,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -4.37,
+          "median_final_equity_usc": 4639.3
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -41.63,
+          "median_30d_return_pct": -42.5,
+          "max_dd_pct": 41.63,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 14.67,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -12.05,
+          "median_final_equity_usc": 3334.9
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 20.47,
+          "median_30d_return_pct": 20.08,
+          "max_dd_pct": 8.28,
+          "share_days_ge_5pct": 4.77,
+          "share_days_negative": 18.95,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": 1.65,
+          "median_final_equity_usc": 6964.4
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -14.1,
+          "median_30d_return_pct": -15.32,
+          "max_dd_pct": 19.72,
+          "share_days_ge_5pct": 2.13,
+          "share_days_negative": 20.34,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -1.58,
+          "median_final_equity_usc": 4911.5
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.2,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -83.26,
+          "median_30d_return_pct": -91.28,
+          "max_dd_pct": 84.99,
+          "share_days_ge_5pct": 1.89,
+          "share_days_negative": 20.55,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -21.13,
+          "median_final_equity_usc": 505.7
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -24.02,
+          "median_30d_return_pct": -22.49,
+          "max_dd_pct": 24.02,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 18.35,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -4.97,
+          "median_final_equity_usc": 4495.5
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -73.32,
+          "median_30d_return_pct": -81.81,
+          "max_dd_pct": 73.32,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 15.1,
+          "ev_ranging_hold_pct": 0.0,
+          "ev_trending_pct": -28.46,
+          "median_final_equity_usc": 1054.8
+        }
+      }
+    },
+    "donchian_turtle": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 23.22,
+          "median_30d_return_pct": 21.3,
+          "max_dd_pct": 12.57,
+          "share_days_ge_5pct": 13.29,
+          "share_days_negative": 40.75,
+          "ev_ranging_hold_pct": 0.19,
+          "ev_trending_pct": 1.5,
+          "median_final_equity_usc": 7035.6
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 10.11,
+          "median_30d_return_pct": 7.43,
+          "max_dd_pct": 15.34,
+          "share_days_ge_5pct": 12.91,
+          "share_days_negative": 41.79,
+          "ev_ranging_hold_pct": -0.13,
+          "ev_trending_pct": 1.29,
+          "median_final_equity_usc": 6231.2
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -70.02,
+          "median_30d_return_pct": -71.99,
+          "max_dd_pct": 71.22,
+          "share_days_ge_5pct": 5.69,
+          "share_days_negative": 71.71,
+          "ev_ranging_hold_pct": -4.16,
+          "ev_trending_pct": -3.24,
+          "median_final_equity_usc": 1624.7
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -56.19,
+          "median_30d_return_pct": -56.19,
+          "max_dd_pct": 56.19,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -2.71,
+          "ev_trending_pct": -2.71,
+          "median_final_equity_usc": 2541.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -84.76,
+          "median_30d_return_pct": -84.71,
+          "max_dd_pct": 84.76,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -6.15,
+          "ev_trending_pct": -5.92,
+          "median_final_equity_usc": 886.8
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 17.43,
+          "median_30d_return_pct": 12.56,
+          "max_dd_pct": 15.11,
+          "share_days_ge_5pct": 13.08,
+          "share_days_negative": 41.39,
+          "ev_ranging_hold_pct": -0.02,
+          "ev_trending_pct": 1.48,
+          "median_final_equity_usc": 6528.5
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -20.54,
+          "median_30d_return_pct": -21.53,
+          "max_dd_pct": 29.69,
+          "share_days_ge_5pct": 12.83,
+          "share_days_negative": 43.98,
+          "ev_ranging_hold_pct": -1.22,
+          "ev_trending_pct": 0.22,
+          "median_final_equity_usc": 4551.4
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 13.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -97.95,
+          "median_30d_return_pct": -98.19,
+          "max_dd_pct": 98.04,
+          "share_days_ge_5pct": 6.37,
+          "share_days_negative": 70.96,
+          "ev_ranging_hold_pct": -13.03,
+          "ev_trending_pct": -11.59,
+          "median_final_equity_usc": 104.7
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -61.68,
+          "median_30d_return_pct": -61.68,
+          "max_dd_pct": 61.68,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -3.15,
+          "ev_trending_pct": -3.15,
+          "median_final_equity_usc": 2222.5
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 59.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.6,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.6,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.89,
+          "ev_ranging_hold_pct": -18.75,
+          "ev_trending_pct": -18.02,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "orb_session": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 9.0,
+          "median_30d_return_pct": 7.13,
+          "max_dd_pct": 13.45,
+          "share_days_ge_5pct": 15.37,
+          "share_days_negative": 36.05,
+          "ev_ranging_hold_pct": -0.13,
+          "ev_trending_pct": 0.99,
+          "median_final_equity_usc": 6213.3
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -7.63,
+          "median_30d_return_pct": -10.11,
+          "max_dd_pct": 19.17,
+          "share_days_ge_5pct": 0.31,
+          "share_days_negative": 36.66,
+          "ev_ranging_hold_pct": -0.65,
+          "ev_trending_pct": 0.53,
+          "median_final_equity_usc": 5213.5
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -87.14,
+          "median_30d_return_pct": -87.12,
+          "max_dd_pct": 87.54,
+          "share_days_ge_5pct": 2.45,
+          "share_days_negative": 68.59,
+          "ev_ranging_hold_pct": -6.8,
+          "ev_trending_pct": -6.03,
+          "median_final_equity_usc": 747.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -57.81,
+          "median_30d_return_pct": -57.81,
+          "max_dd_pct": 57.81,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -2.84,
+          "ev_trending_pct": -2.83,
+          "median_final_equity_usc": 2447.1
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 12.8,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -95.45,
+          "median_30d_return_pct": -95.72,
+          "max_dd_pct": 95.45,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -10.69,
+          "ev_trending_pct": -10.57,
+          "median_final_equity_usc": 248.4
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 2.83,
+          "median_30d_return_pct": 3.07,
+          "max_dd_pct": 15.6,
+          "share_days_ge_5pct": 16.99,
+          "share_days_negative": 34.82,
+          "ev_ranging_hold_pct": -0.35,
+          "ev_trending_pct": 0.8,
+          "median_final_equity_usc": 5978.1
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -44.29,
+          "median_30d_return_pct": -45.28,
+          "max_dd_pct": 46.04,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 82.09,
+          "ev_ranging_hold_pct": -2.29,
+          "ev_trending_pct": -1.16,
+          "median_final_equity_usc": 3173.7
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 91.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.93,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.94,
+          "share_days_ge_5pct": 4.3,
+          "share_days_negative": 69.77,
+          "ev_ranging_hold_pct": -23.28,
+          "ev_trending_pct": -22.32,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -63.4,
+          "median_30d_return_pct": -63.4,
+          "max_dd_pct": 63.4,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -3.3,
+          "ev_trending_pct": -3.29,
+          "median_final_equity_usc": 2122.7
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 99.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.81,
+          "ev_ranging_hold_pct": -28.24,
+          "ev_trending_pct": -27.66,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "vwap_mr": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 9.48,
+          "median_30d_return_pct": 7.96,
+          "max_dd_pct": 11.59,
+          "share_days_ge_5pct": 2.96,
+          "share_days_negative": 36.78,
+          "ev_ranging_hold_pct": 0.87,
+          "ev_trending_pct": -0.62,
+          "median_final_equity_usc": 6261.5
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -19.03,
+          "median_30d_return_pct": -19.81,
+          "max_dd_pct": 24.41,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 62.47,
+          "ev_ranging_hold_pct": -0.22,
+          "ev_trending_pct": -1.74,
+          "median_final_equity_usc": 4651.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 1.2,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -88.94,
+          "median_30d_return_pct": -89.22,
+          "max_dd_pct": 89.36,
+          "share_days_ge_5pct": 0.47,
+          "share_days_negative": 63.7,
+          "ev_ranging_hold_pct": -6.76,
+          "ev_trending_pct": -8.02,
+          "median_final_equity_usc": 625.2
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -74.8,
+          "median_30d_return_pct": -74.8,
+          "max_dd_pct": 74.8,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -4.49,
+          "ev_trending_pct": -4.49,
+          "median_final_equity_usc": 1461.7
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 83.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.61,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.61,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.87,
+          "ev_ranging_hold_pct": -17.83,
+          "ev_trending_pct": -17.63,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -6.36,
+          "median_30d_return_pct": -6.8,
+          "max_dd_pct": 18.11,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 62.79,
+          "ev_ranging_hold_pct": 0.38,
+          "ev_trending_pct": -1.2,
+          "median_final_equity_usc": 5405.4
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -73.14,
+          "median_30d_return_pct": -73.7,
+          "max_dd_pct": 73.27,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 92.85,
+          "ev_ranging_hold_pct": -3.79,
+          "ev_trending_pct": -5.35,
+          "median_final_equity_usc": 1525.5
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 96.2,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.99,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 1.74,
+          "share_days_negative": 80.68,
+          "ev_ranging_hold_pct": -25.03,
+          "ev_trending_pct": -26.14,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -81.05,
+          "median_30d_return_pct": -81.05,
+          "max_dd_pct": 81.05,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -5.39,
+          "ev_trending_pct": -5.39,
+          "median_final_equity_usc": 1099.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.56,
+          "ev_ranging_hold_pct": -33.23,
+          "ev_trending_pct": -33.14,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "bb_rsi_mr": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 12.59,
+          "median_30d_return_pct": 10.95,
+          "max_dd_pct": 11.85,
+          "share_days_ge_5pct": 7.75,
+          "share_days_negative": 30.27,
+          "ev_ranging_hold_pct": 1.02,
+          "ev_trending_pct": -0.6,
+          "median_final_equity_usc": 6435.3
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -12.56,
+          "median_30d_return_pct": -13.05,
+          "max_dd_pct": 20.89,
+          "share_days_ge_5pct": 0.35,
+          "share_days_negative": 64.68,
+          "ev_ranging_hold_pct": 0.04,
+          "ev_trending_pct": -1.49,
+          "median_final_equity_usc": 5043.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -86.01,
+          "median_30d_return_pct": -86.53,
+          "max_dd_pct": 86.52,
+          "share_days_ge_5pct": 2.11,
+          "share_days_negative": 65.14,
+          "ev_ranging_hold_pct": -5.88,
+          "ev_trending_pct": -7.29,
+          "median_final_equity_usc": 781.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -73.84,
+          "median_30d_return_pct": -73.84,
+          "max_dd_pct": 73.84,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -4.37,
+          "ev_trending_pct": -4.37,
+          "median_final_equity_usc": 1517.2
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 66.8,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.16,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.16,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.96,
+          "ev_ranging_hold_pct": -16.0,
+          "ev_trending_pct": -16.35,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -3.93,
+          "median_30d_return_pct": -4.7,
+          "max_dd_pct": 17.52,
+          "share_days_ge_5pct": 7.8,
+          "share_days_negative": 66.89,
+          "ev_ranging_hold_pct": 0.51,
+          "ev_trending_pct": -1.18,
+          "median_final_equity_usc": 5527.6
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -67.99,
+          "median_30d_return_pct": -68.49,
+          "max_dd_pct": 68.26,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 88.29,
+          "ev_ranging_hold_pct": -3.19,
+          "ev_trending_pct": -4.83,
+          "median_final_equity_usc": 1827.6
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 89.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.92,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.92,
+          "share_days_ge_5pct": 3.23,
+          "share_days_negative": 82.75,
+          "ev_ranging_hold_pct": -22.35,
+          "ev_trending_pct": -23.12,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -80.46,
+          "median_30d_return_pct": -80.46,
+          "max_dd_pct": 80.46,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -5.3,
+          "ev_trending_pct": -5.3,
+          "median_final_equity_usc": 1133.6
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.65,
+          "ev_ranging_hold_pct": -30.91,
+          "ev_trending_pct": -31.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "atr_squeeze": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 16.22,
+          "median_30d_return_pct": 12.71,
+          "max_dd_pct": 13.31,
+          "share_days_ge_5pct": 14.23,
+          "share_days_negative": 39.31,
+          "ev_ranging_hold_pct": 0.06,
+          "ev_trending_pct": 1.21,
+          "median_final_equity_usc": 6537.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 2.42,
+          "median_30d_return_pct": 0.16,
+          "max_dd_pct": 16.66,
+          "share_days_ge_5pct": 14.05,
+          "share_days_negative": 40.05,
+          "ev_ranging_hold_pct": -0.34,
+          "ev_trending_pct": 0.96,
+          "median_final_equity_usc": 5809.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -79.08,
+          "median_30d_return_pct": -80.19,
+          "max_dd_pct": 79.8,
+          "share_days_ge_5pct": 5.48,
+          "share_days_negative": 70.59,
+          "ev_ranging_hold_pct": -5.25,
+          "ev_trending_pct": -4.45,
+          "median_final_equity_usc": 1148.7
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -56.59,
+          "median_30d_return_pct": -56.59,
+          "max_dd_pct": 56.59,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -2.74,
+          "ev_trending_pct": -2.74,
+          "median_final_equity_usc": 2517.6
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -90.29,
+          "median_30d_return_pct": -90.31,
+          "max_dd_pct": 90.29,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -7.64,
+          "ev_trending_pct": -7.58,
+          "median_final_equity_usc": 562.3
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 9.51,
+          "median_30d_return_pct": 10.81,
+          "max_dd_pct": 15.59,
+          "share_days_ge_5pct": 14.33,
+          "share_days_negative": 39.63,
+          "ev_ranging_hold_pct": -0.21,
+          "ev_trending_pct": 1.17,
+          "median_final_equity_usc": 6426.9
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -32.39,
+          "median_30d_return_pct": -33.0,
+          "max_dd_pct": 36.93,
+          "share_days_ge_5pct": 5.35,
+          "share_days_negative": 65.47,
+          "ev_ranging_hold_pct": -1.73,
+          "ev_trending_pct": -0.4,
+          "median_final_equity_usc": 3885.8
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 60.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.55,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.57,
+          "share_days_ge_5pct": 6.17,
+          "share_days_negative": 71.62,
+          "ev_ranging_hold_pct": -18.52,
+          "ev_trending_pct": -16.78,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -62.42,
+          "median_30d_return_pct": -62.42,
+          "max_dd_pct": 62.42,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -3.21,
+          "ev_trending_pct": -3.21,
+          "median_final_equity_usc": 2179.6
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 89.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.93,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.92,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.77,
+          "ev_ranging_hold_pct": -22.76,
+          "ev_trending_pct": -23.08,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "smc_fvg": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 38.19,
+          "median_30d_return_pct": 37.31,
+          "max_dd_pct": 13.29,
+          "share_days_ge_5pct": 8.65,
+          "share_days_negative": 59.86,
+          "ev_ranging_hold_pct": 1.88,
+          "ev_trending_pct": -0.21,
+          "median_final_equity_usc": 7964.2
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 9.2,
+          "median_30d_return_pct": 6.98,
+          "max_dd_pct": 19.12,
+          "share_days_ge_5pct": 9.1,
+          "share_days_negative": 59.01,
+          "ev_ranging_hold_pct": 0.99,
+          "ev_trending_pct": -1.18,
+          "median_final_equity_usc": 6205.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 2.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -90.29,
+          "median_30d_return_pct": -90.78,
+          "max_dd_pct": 90.96,
+          "share_days_ge_5pct": 5.19,
+          "share_days_negative": 78.42,
+          "ev_ranging_hold_pct": -7.18,
+          "ev_trending_pct": -8.42,
+          "median_final_equity_usc": 534.6
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -72.54,
+          "median_30d_return_pct": -72.54,
+          "max_dd_pct": 72.54,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -4.22,
+          "ev_trending_pct": -4.21,
+          "median_final_equity_usc": 1592.5
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 80.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.51,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.51,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.94,
+          "ev_ranging_hold_pct": -17.81,
+          "ev_trending_pct": -17.3,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 21.11,
+          "median_30d_return_pct": 20.51,
+          "max_dd_pct": 17.05,
+          "share_days_ge_5pct": 8.49,
+          "share_days_negative": 60.19,
+          "ev_ranging_hold_pct": 1.45,
+          "ev_trending_pct": -0.68,
+          "median_final_equity_usc": 6989.5
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -55.93,
+          "median_30d_return_pct": -56.93,
+          "max_dd_pct": 57.88,
+          "share_days_ge_5pct": 4.31,
+          "share_days_negative": 72.89,
+          "ev_ranging_hold_pct": -2.01,
+          "ev_trending_pct": -4.14,
+          "median_final_equity_usc": 2497.9
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 98.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.99,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 7.12,
+          "share_days_negative": 78.86,
+          "ev_ranging_hold_pct": -25.84,
+          "ev_trending_pct": -27.56,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -78.55,
+          "median_30d_return_pct": -78.55,
+          "max_dd_pct": 78.55,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -5.0,
+          "ev_trending_pct": -5.0,
+          "median_final_equity_usc": 1244.1
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.69,
+          "ev_ranging_hold_pct": -35.0,
+          "ev_trending_pct": -34.11,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "sr_zone_bounce": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 21.59,
+          "median_30d_return_pct": 20.25,
+          "max_dd_pct": 9.51,
+          "share_days_ge_5pct": 10.95,
+          "share_days_negative": 51.47,
+          "ev_ranging_hold_pct": 1.17,
+          "ev_trending_pct": -0.2,
+          "median_final_equity_usc": 6974.3
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 3.15,
+          "median_30d_return_pct": 2.26,
+          "max_dd_pct": 13.87,
+          "share_days_ge_5pct": 0.01,
+          "share_days_negative": 50.03,
+          "ev_ranging_hold_pct": 0.52,
+          "ev_trending_pct": -0.78,
+          "median_final_equity_usc": 5931.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -81.23,
+          "median_30d_return_pct": -82.47,
+          "max_dd_pct": 82.01,
+          "share_days_ge_5pct": 2.02,
+          "share_days_negative": 74.66,
+          "ev_ranging_hold_pct": -5.15,
+          "ev_trending_pct": -5.96,
+          "median_final_equity_usc": 1016.5
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -63.83,
+          "median_30d_return_pct": -63.83,
+          "max_dd_pct": 63.83,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -3.33,
+          "ev_trending_pct": -3.33,
+          "median_final_equity_usc": 2098.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 15.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -95.67,
+          "median_30d_return_pct": -95.95,
+          "max_dd_pct": 95.67,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -10.98,
+          "ev_trending_pct": -10.74,
+          "median_final_equity_usc": 234.8
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 12.57,
+          "median_30d_return_pct": 12.58,
+          "max_dd_pct": 11.8,
+          "share_days_ge_5pct": 0.33,
+          "share_days_negative": 50.54,
+          "ev_ranging_hold_pct": 0.96,
+          "ev_trending_pct": -0.52,
+          "median_final_equity_usc": 6529.6
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -46.49,
+          "median_30d_return_pct": -46.94,
+          "max_dd_pct": 47.77,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 75.09,
+          "ev_ranging_hold_pct": -1.61,
+          "ev_trending_pct": -3.02,
+          "median_final_equity_usc": 3077.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 75.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.77,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.79,
+          "share_days_ge_5pct": 2.09,
+          "share_days_negative": 75.1,
+          "ev_ranging_hold_pct": -19.41,
+          "ev_trending_pct": -20.85,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -70.23,
+          "median_30d_return_pct": -70.23,
+          "max_dd_pct": 70.23,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -3.96,
+          "ev_trending_pct": -3.96,
+          "median_final_equity_usc": 1726.7
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 98.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.99,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.74,
+          "ev_ranging_hold_pct": -27.18,
+          "ev_trending_pct": -25.44,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "stat_arb_zscore": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 2.32,
+          "median_30d_return_pct": 1.5,
+          "max_dd_pct": 7.28,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 69.78,
+          "ev_ranging_hold_pct": 0.3,
+          "ev_trending_pct": -0.3,
+          "median_final_equity_usc": 5886.9
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -9.02,
+          "median_30d_return_pct": -9.48,
+          "max_dd_pct": 12.65,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 69.45,
+          "ev_ranging_hold_pct": -0.12,
+          "ev_trending_pct": -0.72,
+          "median_final_equity_usc": 5250.2
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -69.09,
+          "median_30d_return_pct": -70.21,
+          "max_dd_pct": 69.52,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 84.39,
+          "ev_ranging_hold_pct": -3.71,
+          "ev_trending_pct": -4.07,
+          "median_final_equity_usc": 1727.9
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -42.77,
+          "median_30d_return_pct": -42.77,
+          "max_dd_pct": 42.77,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -1.84,
+          "ev_trending_pct": -1.84,
+          "median_final_equity_usc": 3319.5
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -80.05,
+          "median_30d_return_pct": -80.1,
+          "max_dd_pct": 80.05,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -5.23,
+          "ev_trending_pct": -5.19,
+          "median_final_equity_usc": 1154.4
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -13.1,
+          "median_30d_return_pct": -12.54,
+          "max_dd_pct": 15.87,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 70.25,
+          "ev_ranging_hold_pct": -0.23,
+          "ev_trending_pct": -0.85,
+          "median_final_equity_usc": 5072.4
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -69.32,
+          "median_30d_return_pct": -69.43,
+          "max_dd_pct": 69.32,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.48,
+          "ev_ranging_hold_pct": -3.66,
+          "ev_trending_pct": -4.29,
+          "median_final_equity_usc": 1773.3
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 8.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -97.74,
+          "median_30d_return_pct": -98.0,
+          "max_dd_pct": 97.77,
+          "share_days_ge_5pct": 0.11,
+          "share_days_negative": 84.18,
+          "ev_ranging_hold_pct": -12.06,
+          "ev_trending_pct": -12.4,
+          "median_final_equity_usc": 116.2
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -54.46,
+          "median_30d_return_pct": -54.46,
+          "max_dd_pct": 54.46,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -2.59,
+          "ev_trending_pct": -2.59,
+          "median_final_equity_usc": 2641.6
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 65.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -99.71,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.71,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.93,
+          "ev_ranging_hold_pct": -19.3,
+          "ev_trending_pct": -19.13,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "cross_asset_mom": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 13.08,
+          "median_30d_return_pct": 11.91,
+          "max_dd_pct": 7.67,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 56.17,
+          "ev_ranging_hold_pct": 0.19,
+          "ev_trending_pct": 0.78,
+          "median_final_equity_usc": 6491.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 7.74,
+          "median_30d_return_pct": 7.54,
+          "max_dd_pct": 9.07,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 56.98,
+          "ev_ranging_hold_pct": 0.07,
+          "ev_trending_pct": 0.62,
+          "median_final_equity_usc": 6237.2
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -65.98,
+          "median_30d_return_pct": -67.84,
+          "max_dd_pct": 66.56,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 78.9,
+          "ev_ranging_hold_pct": -3.57,
+          "ev_trending_pct": -3.36,
+          "median_final_equity_usc": 1865.3
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -33.96,
+          "median_30d_return_pct": -33.96,
+          "max_dd_pct": 33.96,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -1.37,
+          "ev_trending_pct": -1.37,
+          "median_final_equity_usc": 3830.3
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -73.03,
+          "median_30d_return_pct": -72.82,
+          "max_dd_pct": 73.03,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -4.27,
+          "ev_trending_pct": -4.2,
+          "median_final_equity_usc": 1576.2
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 10.96,
+          "median_30d_return_pct": 10.21,
+          "max_dd_pct": 9.03,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 56.67,
+          "ev_ranging_hold_pct": 0.11,
+          "ev_trending_pct": 0.73,
+          "median_final_equity_usc": 6392.2
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -7.16,
+          "median_30d_return_pct": -8.73,
+          "max_dd_pct": 15.44,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 58.1,
+          "ev_ranging_hold_pct": -0.44,
+          "ev_trending_pct": 0.16,
+          "median_final_equity_usc": 5293.4
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 2.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -96.74,
+          "median_30d_return_pct": -97.22,
+          "max_dd_pct": 96.81,
+          "share_days_ge_5pct": 0.15,
+          "share_days_negative": 78.95,
+          "ev_ranging_hold_pct": -10.99,
+          "ev_trending_pct": -10.46,
+          "median_final_equity_usc": 161.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -37.98,
+          "median_30d_return_pct": -37.98,
+          "max_dd_pct": 37.98,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -1.58,
+          "ev_trending_pct": -1.58,
+          "median_final_equity_usc": 3597.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 7.6,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -97.79,
+          "median_30d_return_pct": -97.84,
+          "max_dd_pct": 97.79,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -12.19,
+          "ev_trending_pct": -12.21,
+          "median_final_equity_usc": 125.3
+        }
+      }
+    },
+    "swing_carry": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 15.5,
+          "median_30d_return_pct": 15.17,
+          "max_dd_pct": 7.57,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 60.11,
+          "ev_ranging_hold_pct": 0.26,
+          "ev_trending_pct": 0.85,
+          "median_final_equity_usc": 6680.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 12.55,
+          "median_30d_return_pct": 12.29,
+          "max_dd_pct": 7.73,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 60.75,
+          "ev_ranging_hold_pct": 0.18,
+          "ev_trending_pct": 0.82,
+          "median_final_equity_usc": 6512.8
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -35.73,
+          "median_30d_return_pct": -37.16,
+          "max_dd_pct": 37.12,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 80.95,
+          "ev_ranging_hold_pct": -1.54,
+          "ev_trending_pct": -1.24,
+          "median_final_equity_usc": 3644.6
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -30.62,
+          "median_30d_return_pct": -30.62,
+          "max_dd_pct": 30.62,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -1.21,
+          "ev_trending_pct": -1.21,
+          "median_final_equity_usc": 4023.8
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -47.46,
+          "median_30d_return_pct": -47.39,
+          "max_dd_pct": 47.46,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -2.11,
+          "ev_trending_pct": -2.16,
+          "median_final_equity_usc": 3051.4
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 15.35,
+          "median_30d_return_pct": 11.05,
+          "max_dd_pct": 9.39,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 61.27,
+          "ev_ranging_hold_pct": 0.2,
+          "ev_trending_pct": 0.92,
+          "median_final_equity_usc": 6440.6
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 7.18,
+          "median_30d_return_pct": 7.11,
+          "max_dd_pct": 11.51,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 60.91,
+          "ev_ranging_hold_pct": -0.01,
+          "ev_trending_pct": 0.75,
+          "median_final_equity_usc": 6212.5
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -81.4,
+          "median_30d_return_pct": -82.75,
+          "max_dd_pct": 81.84,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 80.9,
+          "ev_ranging_hold_pct": -5.5,
+          "ev_trending_pct": -5.19,
+          "median_final_equity_usc": 1000.7
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -36.63,
+          "median_30d_return_pct": -36.63,
+          "max_dd_pct": 36.63,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -1.51,
+          "ev_trending_pct": -1.51,
+          "median_final_equity_usc": 3675.3
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -86.66,
+          "median_30d_return_pct": -87.22,
+          "max_dd_pct": 86.66,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -6.49,
+          "ev_trending_pct": -6.38,
+          "median_final_equity_usc": 741.1
+        }
+      }
+    },
+    "mm_spread_grid": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -49.29,
+          "median_30d_return_pct": -49.93,
+          "max_dd_pct": 50.63,
+          "share_days_ge_5pct": 0.35,
+          "share_days_negative": 73.73,
+          "ev_ranging_hold_pct": -1.0,
+          "ev_trending_pct": -4.2,
+          "median_final_equity_usc": 2903.9
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 2.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -95.79,
+          "median_30d_return_pct": -95.75,
+          "max_dd_pct": 95.8,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.87,
+          "ev_ranging_hold_pct": -9.34,
+          "ev_trending_pct": -12.42,
+          "median_final_equity_usc": 246.7
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 19.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -95.66,
+          "median_30d_return_pct": -95.93,
+          "max_dd_pct": 95.77,
+          "share_days_ge_5pct": 0.47,
+          "share_days_negative": 84.54,
+          "ev_ranging_hold_pct": -10.1,
+          "ev_trending_pct": -13.22,
+          "median_final_equity_usc": 236.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -87.16,
+          "median_30d_return_pct": -87.23,
+          "max_dd_pct": 87.2,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -6.35,
+          "ev_trending_pct": -7.76,
+          "median_final_equity_usc": 740.8
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.95,
+          "ev_ranging_hold_pct": -29.42,
+          "ev_trending_pct": -30.99,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -88.22,
+          "median_30d_return_pct": -88.36,
+          "max_dd_pct": 88.27,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.64,
+          "ev_ranging_hold_pct": -5.71,
+          "ev_trending_pct": -8.81,
+          "median_final_equity_usc": 674.9
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.78,
+          "ev_ranging_hold_pct": -38.06,
+          "ev_trending_pct": -40.69,
+          "median_final_equity_usc": 0.1
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.01,
+          "share_days_negative": 99.67,
+          "ev_ranging_hold_pct": -32.4,
+          "ev_trending_pct": -34.54,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -97.5,
+          "median_30d_return_pct": -97.5,
+          "max_dd_pct": 97.5,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -11.29,
+          "ev_trending_pct": -12.76,
+          "median_final_equity_usc": 144.7
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.75,
+          "ev_ranging_hold_pct": -58.04,
+          "ev_trending_pct": -57.11,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "hyper_scalp_m1": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 97.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 6.81,
+          "share_days_negative": 92.67,
+          "ev_ranging_hold_pct": -92.39,
+          "ev_trending_pct": 590.04,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 99.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.2,
+          "share_days_negative": 99.8,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -88.09,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 99.2,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.79,
+          "share_days_negative": 99.21,
+          "ev_ranging_hold_pct": -79.62,
+          "ev_trending_pct": 110.78,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 99.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.6,
+          "share_days_negative": 99.4,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -91.13,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 99.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.4,
+          "share_days_negative": 99.6,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -94.54,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "news_straddle": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 81.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 23.41,
+          "share_days_negative": 76.46,
+          "ev_ranging_hold_pct": -8.04,
+          "ev_trending_pct": 50.33,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 87.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 8.95,
+          "share_days_negative": 90.88,
+          "ev_ranging_hold_pct": -71.56,
+          "ev_trending_pct": -67.8,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 77.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 24.45,
+          "share_days_negative": 75.55,
+          "ev_ranging_hold_pct": 183.28,
+          "ev_trending_pct": 374.41,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 69.6,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 16.67,
+          "share_days_negative": 83.33,
+          "ev_ranging_hold_pct": -59.04,
+          "ev_trending_pct": -32.33,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 99.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -99.94,
+          "ev_trending_pct": -99.9,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 76.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 27.84,
+          "share_days_negative": 72.16,
+          "ev_ranging_hold_pct": 216.53,
+          "ev_trending_pct": 562.64,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 100.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -100.0,
+          "ev_trending_pct": -100.0,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "martingale_grid": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 93.0,
+          "ruin_1d_pct": 6.4,
+          "avg_30d_return_pct": -67.46,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.12,
+          "share_days_ge_5pct": 59.39,
+          "share_days_negative": 34.83,
+          "ev_ranging_hold_pct": 9.71,
+          "ev_trending_pct": -23.41,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 98.2,
+          "ruin_1d_pct": 8.8,
+          "avg_30d_return_pct": -99.94,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.96,
+          "share_days_ge_5pct": 23.5,
+          "share_days_negative": 66.89,
+          "ev_ranging_hold_pct": -11.31,
+          "ev_trending_pct": -48.09,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 99.8,
+          "ruin_1d_pct": 14.4,
+          "avg_30d_return_pct": -99.98,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 32.06,
+          "share_days_negative": 64.25,
+          "ev_ranging_hold_pct": -16.62,
+          "ev_trending_pct": -44.08,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 30.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 11.67,
+          "share_days_negative": 82.46,
+          "ev_ranging_hold_pct": -47.65,
+          "ev_trending_pct": -69.78,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 39.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.37,
+          "share_days_negative": 99.16,
+          "ev_ranging_hold_pct": -74.77,
+          "ev_trending_pct": -88.02,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 92.6,
+          "ruin_1d_pct": 6.8,
+          "avg_30d_return_pct": -99.23,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.78,
+          "share_days_ge_5pct": 38.1,
+          "share_days_negative": 52.93,
+          "ev_ranging_hold_pct": -1.27,
+          "ev_trending_pct": -36.94,
+          "median_final_equity_usc": 0.0
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 61.4,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.75,
+          "ev_ranging_hold_pct": -74.14,
+          "ev_trending_pct": -85.59,
+          "median_final_equity_usc": 0.0
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 29.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 20.94,
+          "share_days_negative": 73.78,
+          "ev_ranging_hold_pct": -44.44,
+          "ev_trending_pct": -63.68,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 26.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 3.21,
+          "share_days_negative": 93.98,
+          "ev_ranging_hold_pct": -52.9,
+          "ev_trending_pct": -81.64,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 85.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -95.08,
+          "ev_trending_pct": -98.01,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    },
+    "trend_pyramiding": {
+      "XAUUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 251289.44,
+          "median_30d_return_pct": 253651.66,
+          "max_dd_pct": 64.75,
+          "share_days_ge_5pct": 65.81,
+          "share_days_negative": 32.69,
+          "ev_ranging_hold_pct": 28.25,
+          "ev_trending_pct": 74.34,
+          "median_final_equity_usc": 14717596.5
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 92430.84,
+          "median_30d_return_pct": 61962.02,
+          "max_dd_pct": 78.54,
+          "share_days_ge_5pct": 64.13,
+          "share_days_negative": 35.15,
+          "ev_ranging_hold_pct": 22.22,
+          "ev_trending_pct": 74.67,
+          "median_final_equity_usc": 3599597.1
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 49.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 32.62,
+          "share_days_negative": 67.38,
+          "ev_ranging_hold_pct": -29.75,
+          "ev_trending_pct": 14.09,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -50.19,
+          "ev_trending_pct": -50.75,
+          "median_final_equity_usc": 0.0
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 52.2,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -76.18,
+          "ev_trending_pct": -76.17,
+          "median_final_equity_usc": 0.0
+        }
+      },
+      "BTCUSDc": {
+        "baseline": {
+          "ruin_30d_pct": 0.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": 36388.5,
+          "median_30d_return_pct": 35526.9,
+          "max_dd_pct": 64.54,
+          "share_days_ge_5pct": 63.77,
+          "share_days_negative": 31.98,
+          "ev_ranging_hold_pct": 20.13,
+          "ev_trending_pct": 57.08,
+          "median_final_equity_usc": 2066360.4
+        },
+        "wide_spread": {
+          "ruin_30d_pct": 20.4,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -67.75,
+          "median_30d_return_pct": -99.31,
+          "max_dd_pct": 99.0,
+          "share_days_ge_5pct": 32.89,
+          "share_days_negative": 62.75,
+          "ev_ranging_hold_pct": -13.05,
+          "ev_trending_pct": 25.51,
+          "median_final_equity_usc": 39.9
+        },
+        "flash_spike": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 47.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 33.85,
+          "share_days_negative": 66.15,
+          "ev_ranging_hold_pct": -28.58,
+          "ev_trending_pct": -3.2,
+          "median_final_equity_usc": 0.0
+        },
+        "whipsaw": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 0.0,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 99.99,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 100.0,
+          "ev_ranging_hold_pct": -51.55,
+          "ev_trending_pct": -51.98,
+          "median_final_equity_usc": 0.6
+        },
+        "combined_worst": {
+          "ruin_30d_pct": 100.0,
+          "ruin_1d_pct": 56.8,
+          "avg_30d_return_pct": -100.0,
+          "median_30d_return_pct": -100.0,
+          "max_dd_pct": 100.0,
+          "share_days_ge_5pct": 0.0,
+          "share_days_negative": 99.9,
+          "ev_ranging_hold_pct": -83.48,
+          "ev_trending_pct": -82.48,
+          "median_final_equity_usc": 0.0
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "ema_mtf_trend": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 23.08,
+        "median_30d_return_pct": 22.35,
+        "max_dd_pct": 7.71,
+        "share_days_ge_5pct": 4.69,
+        "share_days_negative": 19.2,
+        "ev_ranging_hold_pct": 0.0,
+        "ev_trending_pct": 1.82
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -0.33,
+        "median_30d_return_pct": -1.56,
+        "max_dd_pct": 13.89,
+        "share_days_ge_5pct": 3.17,
+        "share_days_negative": 18.07,
+        "ev_ranging_hold_pct": 0.0,
+        "ev_trending_pct": -0.14
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 0.1,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -63.23,
+        "median_30d_return_pct": -68.41,
+        "max_dd_pct": 66.31,
+        "share_days_ge_5pct": 1.75,
+        "share_days_negative": 20.58,
+        "ev_ranging_hold_pct": 0.0,
+        "ev_trending_pct": -13.96
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -22.5,
+        "median_30d_return_pct": -21.25,
+        "max_dd_pct": 22.5,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 18.11,
+        "ev_ranging_hold_pct": 0.0,
+        "ev_trending_pct": -4.67
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -57.47,
+        "median_30d_return_pct": -62.16,
+        "max_dd_pct": 57.47,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 14.88,
+        "ev_ranging_hold_pct": 0.0,
+        "ev_trending_pct": -20.26
+      },
+      "verdict": "ALIGNED BASELINE",
+      "reason": "Same family as the live 6-gate bot; fires the same direction, redundant, not additive.",
+      "params": {
+        "trades": 3,
+        "p": 0.42,
+        "rr": 2.0,
+        "sl": 0.002,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "donchian_turtle": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 20.32,
+        "median_30d_return_pct": 16.93,
+        "max_dd_pct": 13.84,
+        "share_days_ge_5pct": 13.18,
+        "share_days_negative": 41.07,
+        "ev_ranging_hold_pct": 0.09,
+        "ev_trending_pct": 1.49
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -5.21,
+        "median_30d_return_pct": -7.05,
+        "max_dd_pct": 22.52,
+        "share_days_ge_5pct": 12.87,
+        "share_days_negative": 42.88,
+        "ev_ranging_hold_pct": -0.68,
+        "ev_trending_pct": 0.76
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 6.7,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -83.98,
+        "median_30d_return_pct": -85.09,
+        "max_dd_pct": 84.63,
+        "share_days_ge_5pct": 6.03,
+        "share_days_negative": 71.33,
+        "ev_ranging_hold_pct": -8.59,
+        "ev_trending_pct": -7.42
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -58.94,
+        "median_30d_return_pct": -58.94,
+        "max_dd_pct": 58.94,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -2.93,
+        "ev_trending_pct": -2.93
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 29.8,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -92.18,
+        "median_30d_return_pct": -92.35,
+        "max_dd_pct": 92.18,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.94,
+        "ev_ranging_hold_pct": -12.45,
+        "ev_trending_pct": -11.97
+      },
+      "verdict": "COMPLEMENTARY",
+      "reason": "Earns on ranging/HOLD days with controlled drawdown and realistic baseline EV.",
+      "params": {
+        "trades": 2,
+        "p": 0.37,
+        "rr": 2.5,
+        "sl": 0.0035,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "orb_session": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 5.92,
+        "median_30d_return_pct": 5.1,
+        "max_dd_pct": 14.52,
+        "share_days_ge_5pct": 16.18,
+        "share_days_negative": 35.44,
+        "ev_ranging_hold_pct": -0.24,
+        "ev_trending_pct": 0.9
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -25.96,
+        "median_30d_return_pct": -27.7,
+        "max_dd_pct": 32.61,
+        "share_days_ge_5pct": 0.15,
+        "share_days_negative": 59.38,
+        "ev_ranging_hold_pct": -1.47,
+        "ev_trending_pct": -0.31
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 45.5,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -93.53,
+        "median_30d_return_pct": -93.56,
+        "max_dd_pct": 93.74,
+        "share_days_ge_5pct": 3.38,
+        "share_days_negative": 69.18,
+        "ev_ranging_hold_pct": -15.04,
+        "ev_trending_pct": -14.18
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -60.61,
+        "median_30d_return_pct": -60.61,
+        "max_dd_pct": 60.61,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -3.07,
+        "ev_trending_pct": -3.06
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 55.9,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -97.72,
+        "median_30d_return_pct": -97.86,
+        "max_dd_pct": 97.72,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.91,
+        "ev_ranging_hold_pct": -19.46,
+        "ev_trending_pct": -19.12
+      },
+      "verdict": "SAME-DIRECTION OVERLAP",
+      "reason": "Same-direction trend overlap with EMA/MTF; does not earn enough on HOLD days to complement.",
+      "params": {
+        "trades": 2,
+        "p": 0.41,
+        "rr": 1.8,
+        "sl": 0.0022,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "vwap_mr": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 1.56,
+        "median_30d_return_pct": 0.58,
+        "max_dd_pct": 14.85,
+        "share_days_ge_5pct": 1.48,
+        "share_days_negative": 49.78,
+        "ev_ranging_hold_pct": 0.62,
+        "ev_trending_pct": -0.91
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -46.09,
+        "median_30d_return_pct": -46.76,
+        "max_dd_pct": 48.84,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 77.66,
+        "ev_ranging_hold_pct": -2.0,
+        "ev_trending_pct": -3.54
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 48.7,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -94.47,
+        "median_30d_return_pct": -94.61,
+        "max_dd_pct": 94.67,
+        "share_days_ge_5pct": 1.1,
+        "share_days_negative": 72.19,
+        "ev_ranging_hold_pct": -15.89,
+        "ev_trending_pct": -17.08
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -77.92,
+        "median_30d_return_pct": -77.92,
+        "max_dd_pct": 77.92,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -4.94,
+        "ev_trending_pct": -4.94
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 91.8,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -99.81,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 99.81,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.72,
+        "ev_ranging_hold_pct": -25.53,
+        "ev_trending_pct": -25.38
+      },
+      "verdict": "DIRECT CONFLICT",
+      "reason": "Fires opposite to EMA200/MTF trend gates, causing cancellation or whipsaw churn.",
+      "params": {
+        "trades": 4,
+        "p": 0.53,
+        "rr": 1.1,
+        "sl": 0.0016,
+        "risk": 0.012,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "bb_rsi_mr": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 4.33,
+        "median_30d_return_pct": 3.12,
+        "max_dd_pct": 14.68,
+        "share_days_ge_5pct": 7.78,
+        "share_days_negative": 48.58,
+        "ev_ranging_hold_pct": 0.77,
+        "ev_trending_pct": -0.89
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -40.27,
+        "median_30d_return_pct": -40.77,
+        "max_dd_pct": 44.58,
+        "share_days_ge_5pct": 0.17,
+        "share_days_negative": 76.49,
+        "ev_ranging_hold_pct": -1.57,
+        "ev_trending_pct": -3.16
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 44.7,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -92.97,
+        "median_30d_return_pct": -93.27,
+        "max_dd_pct": 93.22,
+        "share_days_ge_5pct": 2.67,
+        "share_days_negative": 73.94,
+        "ev_ranging_hold_pct": -14.12,
+        "ev_trending_pct": -15.21
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -77.15,
+        "median_30d_return_pct": -77.15,
+        "max_dd_pct": 77.15,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -4.83,
+        "ev_trending_pct": -4.83
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 83.4,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -99.58,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 99.58,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.81,
+        "ev_ranging_hold_pct": -23.45,
+        "ev_trending_pct": -23.68
+      },
+      "verdict": "DIRECT CONFLICT",
+      "reason": "Fires opposite to EMA200/MTF trend gates, causing cancellation or whipsaw churn.",
+      "params": {
+        "trades": 4,
+        "p": 0.51,
+        "rr": 1.2,
+        "sl": 0.0018,
+        "risk": 0.012,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "atr_squeeze": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 12.86,
+        "median_30d_return_pct": 11.76,
+        "max_dd_pct": 14.45,
+        "share_days_ge_5pct": 14.28,
+        "share_days_negative": 39.47,
+        "ev_ranging_hold_pct": -0.07,
+        "ev_trending_pct": 1.19
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -14.98,
+        "median_30d_return_pct": -16.42,
+        "max_dd_pct": 26.8,
+        "share_days_ge_5pct": 9.7,
+        "share_days_negative": 52.76,
+        "ev_ranging_hold_pct": -1.03,
+        "ev_trending_pct": 0.28
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 30.3,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -89.31,
+        "median_30d_return_pct": -90.09,
+        "max_dd_pct": 89.69,
+        "share_days_ge_5pct": 5.83,
+        "share_days_negative": 71.11,
+        "ev_ranging_hold_pct": -11.88,
+        "ev_trending_pct": -10.62
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -59.51,
+        "median_30d_return_pct": -59.51,
+        "max_dd_pct": 59.51,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -2.98,
+        "ev_trending_pct": -2.98
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 45.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -95.11,
+        "median_30d_return_pct": -95.16,
+        "max_dd_pct": 95.11,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.88,
+        "ev_ranging_hold_pct": -15.2,
+        "ev_trending_pct": -15.33
+      },
+      "verdict": "SAME-DIRECTION OVERLAP",
+      "reason": "Same-direction trend overlap with EMA/MTF; does not earn enough on HOLD days to complement.",
+      "params": {
+        "trades": 2,
+        "p": 0.38,
+        "rr": 2.2,
+        "sl": 0.0028,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "smc_fvg": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 29.65,
+        "median_30d_return_pct": 28.91,
+        "max_dd_pct": 15.17,
+        "share_days_ge_5pct": 8.57,
+        "share_days_negative": 60.02,
+        "ev_ranging_hold_pct": 1.67,
+        "ev_trending_pct": -0.45
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -23.37,
+        "median_30d_return_pct": -24.98,
+        "max_dd_pct": 38.5,
+        "share_days_ge_5pct": 6.71,
+        "share_days_negative": 65.95,
+        "ev_ranging_hold_pct": -0.51,
+        "ev_trending_pct": -2.66
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 50.2,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -95.14,
+        "median_30d_return_pct": -95.39,
+        "max_dd_pct": 95.47,
+        "share_days_ge_5pct": 6.16,
+        "share_days_negative": 78.64,
+        "ev_ranging_hold_pct": -16.51,
+        "ev_trending_pct": -17.99
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -75.55,
+        "median_30d_return_pct": -75.55,
+        "max_dd_pct": 75.55,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -4.61,
+        "ev_trending_pct": -4.61
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 90.2,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -99.75,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 99.75,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.81,
+        "ev_ranging_hold_pct": -26.41,
+        "ev_trending_pct": -25.7
+      },
+      "verdict": "DIRECT CONFLICT",
+      "reason": "Fires opposite to EMA200/MTF trend gates, causing cancellation or whipsaw churn.",
+      "params": {
+        "trades": 3,
+        "p": 0.43,
+        "rr": 2.0,
+        "sl": 0.0018,
+        "risk": 0.015,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "sr_zone_bounce": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 17.08,
+        "median_30d_return_pct": 16.41,
+        "max_dd_pct": 10.66,
+        "share_days_ge_5pct": 5.64,
+        "share_days_negative": 51.0,
+        "ev_ranging_hold_pct": 1.06,
+        "ev_trending_pct": -0.36
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -21.67,
+        "median_30d_return_pct": -22.34,
+        "max_dd_pct": 30.82,
+        "share_days_ge_5pct": 0.01,
+        "share_days_negative": 62.56,
+        "ev_ranging_hold_pct": -0.55,
+        "ev_trending_pct": -1.9
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 37.8,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -90.5,
+        "median_30d_return_pct": -91.23,
+        "max_dd_pct": 90.9,
+        "share_days_ge_5pct": 2.05,
+        "share_days_negative": 74.88,
+        "ev_ranging_hold_pct": -12.28,
+        "ev_trending_pct": -13.41
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -67.03,
+        "median_30d_return_pct": -67.03,
+        "max_dd_pct": 67.03,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -3.65,
+        "ev_trending_pct": -3.65
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 57.1,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -97.83,
+        "median_30d_return_pct": -97.97,
+        "max_dd_pct": 97.83,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.87,
+        "ev_ranging_hold_pct": -19.08,
+        "ev_trending_pct": -18.09
+      },
+      "verdict": "COMPLEMENTARY",
+      "reason": "Earns on ranging/HOLD days with controlled drawdown and realistic baseline EV.",
+      "params": {
+        "trades": 3,
+        "p": 0.49,
+        "rr": 1.5,
+        "sl": 0.002,
+        "risk": 0.012,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "stat_arb_zscore": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -5.39,
+        "median_30d_return_pct": -5.52,
+        "max_dd_pct": 11.57,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 70.02,
+        "ev_ranging_hold_pct": 0.03,
+        "ev_trending_pct": -0.57
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -39.17,
+        "median_30d_return_pct": -39.46,
+        "max_dd_pct": 40.98,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 84.47,
+        "ev_ranging_hold_pct": -1.89,
+        "ev_trending_pct": -2.5
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 4.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -83.41,
+        "median_30d_return_pct": -84.1,
+        "max_dd_pct": 83.64,
+        "share_days_ge_5pct": 0.06,
+        "share_days_negative": 84.28,
+        "ev_ranging_hold_pct": -7.88,
+        "ev_trending_pct": -8.23
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -48.62,
+        "median_30d_return_pct": -48.62,
+        "max_dd_pct": 48.62,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -2.21,
+        "ev_trending_pct": -2.21
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 32.5,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -89.88,
+        "median_30d_return_pct": -90.05,
+        "max_dd_pct": 89.88,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.97,
+        "ev_ranging_hold_pct": -12.27,
+        "ev_trending_pct": -12.16
+      },
+      "verdict": "STRUCTURAL MISMATCH",
+      "reason": "Gold-BTC z-score needs a pairs engine and two-leg margin Cent MT5 does not provide.",
+      "params": {
+        "trades": 2,
+        "p": 0.54,
+        "rr": 1.0,
+        "sl": 0.0025,
+        "risk": 0.01,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "cross_asset_mom": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 12.02,
+        "median_30d_return_pct": 11.06,
+        "max_dd_pct": 8.35,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 56.42,
+        "ev_ranging_hold_pct": 0.15,
+        "ev_trending_pct": 0.76
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 0.29,
+        "median_30d_return_pct": -0.6,
+        "max_dd_pct": 12.25,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 57.54,
+        "ev_ranging_hold_pct": -0.18,
+        "ev_trending_pct": 0.39
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 1.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -81.36,
+        "median_30d_return_pct": -82.53,
+        "max_dd_pct": 81.69,
+        "share_days_ge_5pct": 0.07,
+        "share_days_negative": 78.93,
+        "ev_ranging_hold_pct": -7.28,
+        "ev_trending_pct": -6.91
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -35.97,
+        "median_30d_return_pct": -35.97,
+        "max_dd_pct": 35.97,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -1.48,
+        "ev_trending_pct": -1.48
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 3.8,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -85.41,
+        "median_30d_return_pct": -85.33,
+        "max_dd_pct": 85.41,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -8.23,
+        "ev_trending_pct": -8.21
+      },
+      "verdict": "COMPLEMENTARY",
+      "reason": "Earns on ranging/HOLD days with controlled drawdown and realistic baseline EV.",
+      "params": {
+        "trades": 1,
+        "p": 0.44,
+        "rr": 2.0,
+        "sl": 0.004,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "swing_carry": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 15.43,
+        "median_30d_return_pct": 13.11,
+        "max_dd_pct": 8.48,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 60.69,
+        "ev_ranging_hold_pct": 0.23,
+        "ev_trending_pct": 0.89
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 9.87,
+        "median_30d_return_pct": 9.7,
+        "max_dd_pct": 9.62,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 60.83,
+        "ev_ranging_hold_pct": 0.08,
+        "ev_trending_pct": 0.78
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -58.56,
+        "median_30d_return_pct": -59.95,
+        "max_dd_pct": 59.48,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 80.93,
+        "ev_ranging_hold_pct": -3.52,
+        "ev_trending_pct": -3.22
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -33.62,
+        "median_30d_return_pct": -33.62,
+        "max_dd_pct": 33.62,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -1.36,
+        "ev_trending_pct": -1.36
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -67.06,
+        "median_30d_return_pct": -67.31,
+        "max_dd_pct": 67.06,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -4.3,
+        "ev_trending_pct": -4.27
+      },
+      "verdict": "COMPLEMENTARY",
+      "reason": "Earns on ranging/HOLD days with controlled drawdown and realistic baseline EV.",
+      "params": {
+        "trades": 1,
+        "p": 0.4,
+        "rr": 2.5,
+        "sl": 0.008,
+        "risk": 0.015,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    },
+    "mm_spread_grid": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -68.75,
+        "median_30d_return_pct": -69.14,
+        "max_dd_pct": 69.45,
+        "share_days_ge_5pct": 0.17,
+        "share_days_negative": 86.69,
+        "ev_ranging_hold_pct": -3.35,
+        "ev_trending_pct": -6.51
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 51.2,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -97.9,
+        "median_30d_return_pct": -97.88,
+        "max_dd_pct": 97.89,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.83,
+        "ev_ranging_hold_pct": -23.7,
+        "ev_trending_pct": -26.55
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 59.7,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -97.83,
+        "median_30d_return_pct": -97.97,
+        "max_dd_pct": 97.88,
+        "share_days_ge_5pct": 0.24,
+        "share_days_negative": 92.11,
+        "ev_ranging_hold_pct": -21.25,
+        "ev_trending_pct": -23.88
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -92.33,
+        "median_30d_return_pct": -92.37,
+        "max_dd_pct": 92.35,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -8.82,
+        "ev_trending_pct": -10.26
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.85,
+        "ev_ranging_hold_pct": -43.73,
+        "ev_trending_pct": -44.05
+      },
+      "verdict": "BREAKS SYSTEM",
+      "reason": "Baseline bleed: avg 30d return <= -50% with max DD >= 50% on the Cent account.",
+      "params": {
+        "trades": 16,
+        "p": 0.56,
+        "rr": 0.7,
+        "sl": 0.001,
+        "risk": 0.008,
+        "style": "meanrev",
+        "size_mode": "risk"
+      }
+    },
+    "hyper_scalp_m1": {
+      "baseline": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 98.2,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 3.7,
+        "share_days_negative": 96.03,
+        "ev_ranging_hold_pct": -96.19,
+        "ev_trending_pct": 249.45
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 99.9,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.1,
+        "share_days_negative": 99.9,
+        "ev_ranging_hold_pct": -100.0,
+        "ev_trending_pct": -94.05
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 99.3,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.59,
+        "share_days_negative": 99.41,
+        "ev_ranging_hold_pct": -89.81,
+        "ev_trending_pct": 8.12
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 100.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -100.0,
+        "ev_trending_pct": -100.0
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 100.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -100.0,
+        "ev_trending_pct": -100.0
+      },
+      "verdict": "BREAKS SYSTEM",
+      "reason": "All-in M1 sizing breaches Cent margin and ruins the 2,000 THB account.",
+      "params": {
+        "trades": 60,
+        "p": 0.55,
+        "rr": 1.0,
+        "sl": 0.0006,
+        "risk": null,
+        "style": "trend",
+        "size_mode": "all_in"
+      }
+    },
+    "news_straddle": {
+      "baseline": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 75.5,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 20.04,
+        "share_days_negative": 79.89,
+        "ev_ranging_hold_pct": -33.54,
+        "ev_trending_pct": 9.0
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 93.6,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 4.47,
+        "share_days_negative": 95.44,
+        "ev_ranging_hold_pct": -85.75,
+        "ev_trending_pct": -83.85
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 76.7,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 26.14,
+        "share_days_negative": 73.85,
+        "ev_ranging_hold_pct": 199.91,
+        "ev_trending_pct": 468.52
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 100.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -100.0,
+        "ev_trending_pct": -100.0
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 100.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -100.0,
+        "ev_trending_pct": -100.0
+      },
+      "verdict": "BREAKS SYSTEM",
+      "reason": "Max-margin news straddle overleverages Cent equity and causes ruin.",
+      "params": {
+        "trades": 2,
+        "p": 0.4,
+        "rr": 2.0,
+        "sl": 0.001,
+        "risk": null,
+        "style": "trend",
+        "size_mode": "max_margin"
+      }
+    },
+    "martingale_grid": {
+      "baseline": {
+        "ruin_30d_pct": 92.8,
+        "ruin_1d_pct": 6.6,
+        "avg_30d_return_pct": -83.34,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 99.45,
+        "share_days_ge_5pct": 48.75,
+        "share_days_negative": 43.88,
+        "ev_ranging_hold_pct": 4.22,
+        "ev_trending_pct": -30.17
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 99.1,
+        "ruin_1d_pct": 35.1,
+        "avg_30d_return_pct": -99.97,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 99.98,
+        "share_days_ge_5pct": 11.75,
+        "share_days_negative": 83.32,
+        "ev_ranging_hold_pct": -42.73,
+        "ev_trending_pct": -66.84
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 99.9,
+        "ruin_1d_pct": 21.7,
+        "avg_30d_return_pct": -99.99,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 26.5,
+        "share_days_negative": 69.02,
+        "ev_ranging_hold_pct": -30.53,
+        "ev_trending_pct": -53.88
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 28.6,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 7.44,
+        "share_days_negative": 88.22,
+        "ev_ranging_hold_pct": -50.27,
+        "ev_trending_pct": -75.71
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 62.4,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.18,
+        "share_days_negative": 99.58,
+        "ev_ranging_hold_pct": -84.92,
+        "ev_trending_pct": -93.02
+      },
+      "verdict": "BREAKS SYSTEM",
+      "reason": "Martingale doublings breach risk limits and drive 30-day ruin.",
+      "params": {
+        "trades": 20,
+        "p": 0.52,
+        "rr": 1.0,
+        "sl": 0.0015,
+        "risk": 0.02,
+        "style": "meanrev",
+        "size_mode": "martingale"
+      }
+    },
+    "trend_pyramiding": {
+      "baseline": {
+        "ruin_30d_pct": 0.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 143838.97,
+        "median_30d_return_pct": 144589.28,
+        "max_dd_pct": 64.65,
+        "share_days_ge_5pct": 64.79,
+        "share_days_negative": 32.34,
+        "ev_ranging_hold_pct": 24.19,
+        "ev_trending_pct": 65.71
+      },
+      "wide_spread": {
+        "ruin_30d_pct": 10.2,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": 46181.54,
+        "median_30d_return_pct": 30931.35,
+        "max_dd_pct": 88.77,
+        "share_days_ge_5pct": 48.51,
+        "share_days_negative": 48.95,
+        "ev_ranging_hold_pct": 4.58,
+        "ev_trending_pct": 50.09
+      },
+      "flash_spike": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 48.4,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 33.23,
+        "share_days_negative": 66.77,
+        "ev_ranging_hold_pct": -29.16,
+        "ev_trending_pct": 5.45
+      },
+      "whipsaw": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 0.0,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 100.0,
+        "ev_ranging_hold_pct": -50.87,
+        "ev_trending_pct": -51.36
+      },
+      "combined_worst": {
+        "ruin_30d_pct": 100.0,
+        "ruin_1d_pct": 54.5,
+        "avg_30d_return_pct": -100.0,
+        "median_30d_return_pct": -100.0,
+        "max_dd_pct": 100.0,
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 99.95,
+        "ev_ranging_hold_pct": -79.83,
+        "ev_trending_pct": -79.33
+      },
+      "verdict": "BREAKS SYSTEM",
+      "reason": "Per-trade risk at or above 8-10% of equity breaks Cent risk limits.",
+      "params": {
+        "trades": 6,
+        "p": 0.36,
+        "rr": 2.2,
+        "sl": 0.0025,
+        "risk": 0.1,
+        "style": "trend",
+        "size_mode": "risk"
+      }
+    }
+  },
+  "ranking_by_combined_ruin_30d": [
+    "hyper_scalp_m1",
+    "news_straddle",
+    "martingale_grid",
+    "trend_pyramiding",
+    "mm_spread_grid",
+    "vwap_mr",
+    "smc_fvg",
+    "bb_rsi_mr",
+    "sr_zone_bounce",
+    "orb_session",
+    "atr_squeeze",
+    "stat_arb_zscore",
+    "donchian_turtle",
+    "cross_asset_mom",
+    "swing_carry",
+    "ema_mtf_trend"
+  ],
+  "kpi_red_team": {
+    "best_share_days_ge_5pct": 64.79,
+    "best_family": "Aggressive Trend Pyramiding",
+    "best_risk_sized_share_days_ge_5pct": 16.18,
+    "best_risk_sized_family": "Opening Range Breakout",
+    "risk_needed_one_tp_rr2_pct": 2.5,
+    "high_leverage_mean_baseline_ruin_30d_pct": 73.2,
+    "verdict": "A hard +5%/day floor is not supported: even the best baseline family hits +5% on only 64.79% of days (Aggressive Trend Pyramiding). Risk-sized families at 1.2-1.5% hit +5% on only 16.18% of days (Opening Range Breakout). Chasing +5% in one TP at RR 2 needs about 2.5% equity risk per trade, and the high-leverage families that reach +5% more often show mean baseline 30d ruin of 73.2%. A hard daily floor therefore pushes sizing toward ruin-type behaviour.",
+    "per_family": [
+      {
+        "id": "ema_mtf_trend",
+        "name": "EMA / MTF Trend Following",
+        "share_days_ge_5pct": 4.69,
+        "share_days_negative": 19.2,
+        "avg_30d_return_pct": 23.08,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "donchian_turtle",
+        "name": "Donchian / Turtle Channel Breakout",
+        "share_days_ge_5pct": 13.18,
+        "share_days_negative": 41.07,
+        "avg_30d_return_pct": 20.32,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "orb_session",
+        "name": "Opening Range Breakout",
+        "share_days_ge_5pct": 16.18,
+        "share_days_negative": 35.44,
+        "avg_30d_return_pct": 5.92,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "vwap_mr",
+        "name": "VWAP Mean-Reversion & Bounce",
+        "share_days_ge_5pct": 1.48,
+        "share_days_negative": 49.78,
+        "avg_30d_return_pct": 1.56,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.012,
+        "size_mode": "risk"
+      },
+      {
+        "id": "bb_rsi_mr",
+        "name": "Bollinger Band + RSI Mean Reversion",
+        "share_days_ge_5pct": 7.78,
+        "share_days_negative": 48.58,
+        "avg_30d_return_pct": 4.33,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.012,
+        "size_mode": "risk"
+      },
+      {
+        "id": "atr_squeeze",
+        "name": "ATR Volatility Squeeze / Expansion Breakout",
+        "share_days_ge_5pct": 14.28,
+        "share_days_negative": 39.47,
+        "avg_30d_return_pct": 12.86,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "smc_fvg",
+        "name": "SMC / ICT Liquidity Sweep + FVG Retest",
+        "share_days_ge_5pct": 8.57,
+        "share_days_negative": 60.02,
+        "avg_30d_return_pct": 29.65,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "sr_zone_bounce",
+        "name": "Support/Resistance Supply-Demand Zone Bounce",
+        "share_days_ge_5pct": 5.64,
+        "share_days_negative": 51.0,
+        "avg_30d_return_pct": 17.08,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.012,
+        "size_mode": "risk"
+      },
+      {
+        "id": "stat_arb_zscore",
+        "name": "Statistical Arbitrage / Gold-BTC Z-Score Spread",
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 70.02,
+        "avg_30d_return_pct": -5.39,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.01,
+        "size_mode": "risk"
+      },
+      {
+        "id": "cross_asset_mom",
+        "name": "Cross-Asset Momentum / Macro Regime Rotation",
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 56.42,
+        "avg_30d_return_pct": 12.02,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "swing_carry",
+        "name": "Swing Carry / Position Trend Holding (H4/D1)",
+        "share_days_ge_5pct": 0.0,
+        "share_days_negative": 60.69,
+        "avg_30d_return_pct": 15.43,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.015,
+        "size_mode": "risk"
+      },
+      {
+        "id": "mm_spread_grid",
+        "name": "Market Making / Spread Capture (Passive Limit Grid)",
+        "share_days_ge_5pct": 0.17,
+        "share_days_negative": 86.69,
+        "avg_30d_return_pct": -68.75,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.008,
+        "size_mode": "risk"
+      },
+      {
+        "id": "hyper_scalp_m1",
+        "name": "Hyper-Scalping M1 Momentum",
+        "share_days_ge_5pct": 3.7,
+        "share_days_negative": 96.03,
+        "avg_30d_return_pct": -100.0,
+        "ruin_30d_pct": 100.0,
+        "risk": null,
+        "size_mode": "all_in"
+      },
+      {
+        "id": "news_straddle",
+        "name": "High-Leverage News Straddle / Event Breakout",
+        "share_days_ge_5pct": 20.04,
+        "share_days_negative": 79.89,
+        "avg_30d_return_pct": -100.0,
+        "ruin_30d_pct": 100.0,
+        "risk": null,
+        "size_mode": "max_margin"
+      },
+      {
+        "id": "martingale_grid",
+        "name": "Martingale / Recovery Grid",
+        "share_days_ge_5pct": 48.75,
+        "share_days_negative": 43.88,
+        "avg_30d_return_pct": -83.34,
+        "ruin_30d_pct": 92.8,
+        "risk": 0.02,
+        "size_mode": "martingale"
+      },
+      {
+        "id": "trend_pyramiding",
+        "name": "Aggressive Trend Pyramiding",
+        "share_days_ge_5pct": 64.79,
+        "share_days_negative": 32.34,
+        "avg_30d_return_pct": 143838.97,
+        "ruin_30d_pct": 0.0,
+        "risk": 0.1,
+        "size_mode": "risk"
+      }
+    ]
+  }
+}

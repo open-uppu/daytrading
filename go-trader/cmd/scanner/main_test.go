@@ -197,6 +197,41 @@ func TestScannerPrintsPatternTagOnceOnReadinessLine(t *testing.T) {
 	}
 }
 
+func TestScannerAllPatternsPrintsSecondaryLine(t *testing.T) {
+	bars := fixtureBars(t, "live_XAUUSDc")
+	fresh := float64(time.Now().Unix())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Errorf("non-GET %s", r.Method)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"bars":        bars,
+			"received_at": fresh,
+			"changed_at":  fresh,
+		})
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"--bridge", srv.URL, "--symbols", "XAUUSDc", "--once", "--journal", t.TempDir(), "--all-patterns"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit %d stderr %s", code, stderr.String())
+	}
+	lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("expected readiness + patterns lines, got %d: %q", len(lines), stdout.String())
+	}
+	if !strings.HasPrefix(lines[0], "[ENTRY-READINESS]") {
+		t.Fatalf("first line %q", lines[0])
+	}
+	if strings.Count(lines[0], "แพทเทิร์น:") != 1 {
+		t.Fatalf("classic tag should stay on readiness line: %s", lines[0])
+	}
+	if !strings.HasPrefix(lines[1], "[PATTERNS] XAUUSDc ") {
+		t.Fatalf("secondary line %q", lines[1])
+	}
+}
+
 func TestScannerBridgeErrorFailOpen(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "down", 500)

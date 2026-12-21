@@ -10,19 +10,21 @@ import (
 	"time"
 
 	"daytrad/go-trader/internal/mt5client"
+	"daytrad/go-trader/internal/patterns"
 	"daytrad/go-trader/internal/readiness"
 )
 
 const staleAfter = 90 * time.Second
 
 type options struct {
-	bridge     string
-	symbols    string
-	timeframe  string
-	interval   time.Duration
-	once       bool
-	journal    string
-	writeJSONL bool
+	bridge      string
+	symbols     string
+	timeframe   string
+	interval    time.Duration
+	once        bool
+	journal     string
+	writeJSONL  bool
+	allPatterns bool
 }
 
 func main() {
@@ -53,6 +55,7 @@ func parseFlags(args []string) options {
 	fs.BoolVar(&opts.once, "once", false, "run one scan then exit")
 	fs.StringVar(&opts.journal, "journal", "./out", "directory containing x_radar_signal.json")
 	fs.BoolVar(&opts.writeJSONL, "write-jsonl", false, "append entry_readiness.jsonl under journal dir")
+	fs.BoolVar(&opts.allPatterns, "all-patterns", false, "print DetectAll summary on a secondary line")
 	_ = fs.Parse(args)
 	return opts
 }
@@ -184,7 +187,31 @@ func scanSymbol(client *mt5client.Client, opts options, symbol string) (string, 
 	if rec == nil {
 		return "", fmt.Errorf("readiness emit failed")
 	}
-	return rec.Line, nil
+	if !opts.allPatterns {
+		return rec.Line, nil
+	}
+	patternBars := make([]patterns.Bar, 0, len(bars))
+	for _, bar := range bars {
+		patternBars = append(patternBars, patterns.Bar{Open: bar.Open, High: bar.High, Low: bar.Low, Close: bar.Close})
+	}
+	found := patterns.DetectAll(patternBars)
+	return rec.Line + "\n" + formatAllPatternsLine(symbol, found), nil
+}
+
+func formatAllPatternsLine(symbol string, found []patterns.Result) string {
+	if len(found) == 0 {
+		return "[PATTERNS] " + symbol + " none"
+	}
+	limit := 5
+	if len(found) < limit {
+		limit = len(found)
+	}
+	parts := make([]string, 0, limit)
+	for i := 0; i < limit; i++ {
+		item := found[i]
+		parts = append(parts, fmt.Sprintf("%s(%s,%.3f)", item.Name, item.Bias, item.Confidence))
+	}
+	return "[PATTERNS] " + symbol + " " + strings.Join(parts, " ")
 }
 
 // feedAge matches Python MarketDataStale: now - (changed_at or received_at).

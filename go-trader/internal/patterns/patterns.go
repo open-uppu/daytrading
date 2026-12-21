@@ -3,6 +3,8 @@ package patterns
 
 import (
 	"math"
+	"sort"
+	"strings"
 )
 
 const (
@@ -26,6 +28,16 @@ type Result struct {
 	LabelTH    string  `json:"label_th"`
 	Bias       string  `json:"bias"`
 	Confidence float64 `json:"confidence"`
+	Category   string  `json:"category,omitempty"`
+}
+
+// PatternInfo describes one catalogued detector.
+type PatternInfo struct {
+	Name        string `json:"name"`
+	EnglishName string `json:"english_name"`
+	LabelTH     string `json:"label_th"`
+	Category    string `json:"category"`
+	DefaultBias string `json:"default_bias"`
 }
 
 var patternMeta = map[string][2]string{
@@ -102,6 +114,7 @@ func Detect(bars []Bar) (out *Result) {
 		return nil
 	}
 	copied := best
+	copied.Category = categoryOf(copied.Name)
 	return &copied
 }
 
@@ -153,6 +166,7 @@ func result(name string, confidence float64) *Result {
 		LabelTH:    meta[0],
 		Bias:       meta[1],
 		Confidence: roundN(clamp(confidence, 0, 1), 3),
+		Category:   categoryOf(name),
 	}
 }
 
@@ -408,4 +422,446 @@ func roundHalfEven(value float64) float64 {
 		}
 	}
 	return sign * floor
+}
+
+var catalog = []PatternInfo{
+	{Name: "head_shoulders", EnglishName: "Head & Shoulders", LabelTH: "หัวไหล่", Category: "reversal", DefaultBias: "BEAR"},
+	{Name: "inverse_head_shoulders", EnglishName: "Inverse Head & Shoulders", LabelTH: "หัวไหล่กลับหัว", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "double_top", EnglishName: "Double Top", LabelTH: "ยอดคู่", Category: "reversal", DefaultBias: "BEAR"},
+	{Name: "double_bottom", EnglishName: "Double Bottom", LabelTH: "ก้นคู่", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "triple_top", EnglishName: "Triple Top", LabelTH: "สามยอด", Category: "reversal", DefaultBias: "BEAR"},
+	{Name: "triple_bottom", EnglishName: "Triple Bottom", LabelTH: "สามก้น", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "cup_and_handle", EnglishName: "Cup & Handle", LabelTH: "ถ้วยมีหู", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "rounding_bottom", EnglishName: "Rounding Bottom", LabelTH: "ก้นกระทะ", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "rounding_top", EnglishName: "Rounding Top", LabelTH: "หลังเต่า", Category: "reversal", DefaultBias: "BEAR"},
+	{Name: "broadening_formation", EnglishName: "Broadening / Megaphone", LabelTH: "โทรโข่ง", Category: "reversal", DefaultBias: "NEUTRAL"},
+	{Name: "diamond_top", EnglishName: "Diamond Top", LabelTH: "เพชรกลับตัวลง", Category: "reversal", DefaultBias: "BEAR"},
+	{Name: "diamond_bottom", EnglishName: "Diamond Bottom", LabelTH: "เพชรกลับตัวขึ้น", Category: "reversal", DefaultBias: "BULL"},
+	{Name: "bull_flag", EnglishName: "Bull Flag", LabelTH: "ธงขาขึ้น", Category: "continuation", DefaultBias: "BULL"},
+	{Name: "bear_flag", EnglishName: "Bear Flag", LabelTH: "ธงขาลง", Category: "continuation", DefaultBias: "BEAR"},
+	{Name: "bull_pennant", EnglishName: "Bull Pennant", LabelTH: "ธงสามเหลี่ยมขาขึ้น", Category: "continuation", DefaultBias: "BULL"},
+	{Name: "bear_pennant", EnglishName: "Bear Pennant", LabelTH: "ธงสามเหลี่ยมขาลง", Category: "continuation", DefaultBias: "BEAR"},
+	{Name: "ascending_triangle", EnglishName: "Ascending Triangle", LabelTH: "สามเหลี่ยมขาขึ้น", Category: "continuation", DefaultBias: "BULL"},
+	{Name: "descending_triangle", EnglishName: "Descending Triangle", LabelTH: "สามเหลี่ยมขาลง", Category: "continuation", DefaultBias: "BEAR"},
+	{Name: "symmetrical_triangle", EnglishName: "Symmetrical Triangle", LabelTH: "สามเหลี่ยมสมมาตร", Category: "continuation", DefaultBias: "NEUTRAL"},
+	{Name: "rising_wedge", EnglishName: "Rising Wedge", LabelTH: "ลิ่มขาขึ้น", Category: "continuation", DefaultBias: "BEAR"},
+	{Name: "falling_wedge", EnglishName: "Falling Wedge", LabelTH: "ลิ่มขาลง", Category: "continuation", DefaultBias: "BULL"},
+	{Name: "rectangle_channel", EnglishName: "Rectangle / Horizontal Channel", LabelTH: "กรอบสี่เหลี่ยม", Category: "continuation", DefaultBias: "NEUTRAL"},
+	{Name: "doji", EnglishName: "Doji", LabelTH: "โดจิ", Category: "candlestick", DefaultBias: "NEUTRAL"},
+	{Name: "dragonfly_doji", EnglishName: "Dragonfly Doji", LabelTH: "โดจิแมลงปอ", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "gravestone_doji", EnglishName: "Gravestone Doji", LabelTH: "โดจิป้ายหลุมศพ", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "hammer", EnglishName: "Hammer", LabelTH: "ค้อน", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "inverted_hammer", EnglishName: "Inverted Hammer", LabelTH: "ค้อนกลับหัว", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "hanging_man", EnglishName: "Hanging Man", LabelTH: "คนแขวนคอ", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "shooting_star", EnglishName: "Shooting Star", LabelTH: "ดาวตก", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "bullish_marubozu", EnglishName: "Bullish Marubozu", LabelTH: "มารุโบซุขาขึ้น", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "bearish_marubozu", EnglishName: "Bearish Marubozu", LabelTH: "มารุโบซุขาลง", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "spinning_top", EnglishName: "Spinning Top", LabelTH: "ลูกข่าง", Category: "candlestick", DefaultBias: "NEUTRAL"},
+	{Name: "bullish_engulfing", EnglishName: "Bullish Engulfing", LabelTH: "กลืนกินขาขึ้น", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "bearish_engulfing", EnglishName: "Bearish Engulfing", LabelTH: "กลืนกินขาลง", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "piercing_line", EnglishName: "Piercing Line", LabelTH: "แท่งเจาะทะลุขาขึ้น", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "dark_cloud_cover", EnglishName: "Dark Cloud Cover", LabelTH: "เมฆดำปกคลุม", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "tweezer_top", EnglishName: "Tweezer Top", LabelTH: "คีมยอดคู่", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "tweezer_bottom", EnglishName: "Tweezer Bottom", LabelTH: "คีมก้นคู่", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "bullish_harami", EnglishName: "Bullish Harami", LabelTH: "ฮารามิขาขึ้น", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "bearish_harami", EnglishName: "Bearish Harami", LabelTH: "ฮารามิขาลง", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "inside_bar", EnglishName: "Inside Bar", LabelTH: "อินไซด์บาร์", Category: "candlestick", DefaultBias: "NEUTRAL"},
+	{Name: "morning_star", EnglishName: "Morning Star", LabelTH: "ดาวรุ่ง", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "evening_star", EnglishName: "Evening Star", LabelTH: "ดาวประจำเมือง", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "three_white_soldiers", EnglishName: "Three White Soldiers", LabelTH: "สามทหารขาขึ้น", Category: "candlestick", DefaultBias: "BULL"},
+	{Name: "three_black_crows", EnglishName: "Three Black Crows", LabelTH: "อีกาดำสามตัว", Category: "candlestick", DefaultBias: "BEAR"},
+	{Name: "bos_bull", EnglishName: "Break of Structure (Bull)", LabelTH: "ทำลายโครงสร้างขาขึ้น", Category: "smc", DefaultBias: "BULL"},
+	{Name: "bos_bear", EnglishName: "Break of Structure (Bear)", LabelTH: "ทำลายโครงสร้างขาลง", Category: "smc", DefaultBias: "BEAR"},
+	{Name: "choch_bull", EnglishName: "Change of Character (Bull)", LabelTH: "เปลี่ยนโครงสร้างเป็นขาขึ้น", Category: "smc", DefaultBias: "BULL"},
+	{Name: "choch_bear", EnglishName: "Change of Character (Bear)", LabelTH: "เปลี่ยนโครงสร้างเป็นขาลง", Category: "smc", DefaultBias: "BEAR"},
+	{Name: "fvg_bull", EnglishName: "Fair Value Gap (Bull)", LabelTH: "ช่องว่างราคาขาขึ้น", Category: "smc", DefaultBias: "BULL"},
+	{Name: "fvg_bear", EnglishName: "Fair Value Gap (Bear)", LabelTH: "ช่องว่างราคาขาลง", Category: "smc", DefaultBias: "BEAR"},
+	{Name: "liquidity_sweep_bull", EnglishName: "Liquidity Sweep (Bull)", LabelTH: "กวาดสภาพคล่องฝั่งล่าง", Category: "smc", DefaultBias: "BULL"},
+	{Name: "liquidity_sweep_bear", EnglishName: "Liquidity Sweep (Bear)", LabelTH: "กวาดสภาพคล่องฝั่งบน", Category: "smc", DefaultBias: "BEAR"},
+	{Name: "order_block_bull", EnglishName: "Order Block (Bull)", LabelTH: "ออร์เดอร์บล็อกขาขึ้น", Category: "smc", DefaultBias: "BULL"},
+	{Name: "order_block_bear", EnglishName: "Order Block (Bear)", LabelTH: "ออร์เดอร์บล็อกขาลง", Category: "smc", DefaultBias: "BEAR"},
+}
+
+var catalogByName map[string]PatternInfo
+
+func init() {
+	catalogByName = make(map[string]PatternInfo, len(catalog))
+	for _, item := range catalog {
+		catalogByName[item.Name] = item
+	}
+}
+
+// Catalog returns all 55 supported patterns in deterministic order.
+func Catalog() []PatternInfo {
+	out := make([]PatternInfo, len(catalog))
+	copy(out, catalog)
+	return out
+}
+
+func categoryOf(name string) string {
+	if info, ok := catalogByName[name]; ok {
+		return info.Category
+	}
+	return ""
+}
+
+func makeResult(name string, confidence float64) *Result {
+	info, ok := catalogByName[name]
+	if !ok {
+		return nil
+	}
+	if !finite(confidence) {
+		return nil
+	}
+	return &Result{
+		Name:       name,
+		LabelTH:    info.LabelTH,
+		Bias:       info.DefaultBias,
+		Confidence: roundN(clamp(confidence, 0, 1), 3),
+		Category:   info.Category,
+	}
+}
+
+// FormatAllTag joins detected pattern labels, or "" on empty/bad input.
+func FormatAllTag(results []Result) (tag string) {
+	defer func() {
+		if recover() != nil {
+			tag = ""
+		}
+	}()
+	if len(results) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(results))
+	for i := range results {
+		label := trimSpace(results[i].LabelTH)
+		bias := trimSpace(results[i].Bias)
+		if label == "" || bias == "" {
+			continue
+		}
+		parts = append(parts, label+" ("+bias+")")
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "แพทเทิร์นทั้งหมด: " + strings.Join(parts, ", ")
+}
+
+// DetectAll runs all 55 detectors. Never panics.
+func DetectAll(bars []Bar) (out []Result) {
+	defer func() {
+		if recover() != nil {
+			out = nil
+		}
+	}()
+	cleaned := cleanFiniteBars(bars)
+	if len(cleaned) == 0 {
+		return nil
+	}
+	for _, bar := range cleaned {
+		if bar.High < bar.Low {
+			return nil
+		}
+	}
+	window := cleaned
+	if len(window) > Lookback {
+		window = window[len(window)-Lookback:]
+	}
+
+	var hits []Result
+	hits = appendResults(hits, detectCandlesticks(window)...)
+	if len(window) >= 3 {
+		hits = appendResults(hits, detectFairValueGaps(window)...)
+	}
+	if len(window) >= 20 {
+		hits = appendResults(hits, detectSMCStructures(window)...)
+	}
+	if len(window) >= MinBars {
+		highs, lows, closes := splitOHLC(window)
+		swingHighs, swingLows := fractalPivots(highs, lows, PivotWidth)
+		if found := detectHeadShoulders(highs, lows, swingHighs, swingLows, false); found != nil {
+			hits = append(hits, *found)
+		}
+		if found := detectHeadShoulders(highs, lows, swingHighs, swingLows, true); found != nil {
+			hits = append(hits, *found)
+		}
+		if found := detectTriangle(highs, lows, swingHighs, swingLows); found != nil {
+			hits = append(hits, *found)
+		}
+		if found := detectFlag(highs, lows, closes); found != nil {
+			hits = append(hits, *found)
+		}
+		hits = appendResults(hits, detectClassicReversals(window, highs, lows, closes, swingHighs, swingLows)...)
+		hits = appendResults(hits, detectClassicContinuations(window, highs, lows, closes, swingHighs, swingLows)...)
+	}
+
+	return rankResults(hits)
+}
+
+func appendResults(dst []Result, items ...Result) []Result {
+	for _, item := range items {
+		if item.Name == "" || !finite(item.Confidence) {
+			continue
+		}
+		dst = append(dst, item)
+	}
+	return dst
+}
+
+func rankResults(hits []Result) []Result {
+	if len(hits) == 0 {
+		return nil
+	}
+	best := make(map[string]Result, len(hits))
+	order := make([]string, 0, len(hits))
+	for _, item := range hits {
+		prev, ok := best[item.Name]
+		if !ok {
+			best[item.Name] = item
+			order = append(order, item.Name)
+			continue
+		}
+		if item.Confidence > prev.Confidence {
+			best[item.Name] = item
+		}
+	}
+	out := make([]Result, 0, len(order))
+	for _, name := range order {
+		out = append(out, best[name])
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Confidence != out[j].Confidence {
+			return out[i].Confidence > out[j].Confidence
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
+}
+
+func cleanFiniteBars(bars []Bar) []Bar {
+	if len(bars) == 0 {
+		return nil
+	}
+	cleaned := make([]Bar, 0, len(bars))
+	for _, bar := range bars {
+		if !finite(bar.Open) || !finite(bar.High) || !finite(bar.Low) || !finite(bar.Close) {
+			continue
+		}
+		cleaned = append(cleaned, bar)
+	}
+	return cleaned
+}
+
+func splitOHLC(bars []Bar) ([]float64, []float64, []float64) {
+	highs := make([]float64, len(bars))
+	lows := make([]float64, len(bars))
+	closes := make([]float64, len(bars))
+	for i, bar := range bars {
+		highs[i] = bar.High
+		lows[i] = bar.Low
+		closes[i] = bar.Close
+	}
+	return highs, lows, closes
+}
+
+func priceScale(bars []Bar) float64 {
+	if len(bars) == 0 {
+		return 1e-9
+	}
+	sum := 0.0
+	for _, bar := range bars {
+		sum += math.Abs(bar.Close)
+	}
+	return math.Max(sum/float64(len(bars)), 1e-9)
+}
+
+func relClose(a, b, scale, tol float64) bool {
+	return math.Abs(a-b)/math.Max(math.Abs(scale), 1e-9) <= tol
+}
+
+func atr(bars []Bar, period int) float64 {
+	if len(bars) == 0 {
+		return 0
+	}
+	if period < 1 {
+		period = 1
+	}
+	start := 0
+	if len(bars) > period {
+		start = len(bars) - period
+	}
+	sum := 0.0
+	count := 0
+	for i := start; i < len(bars); i++ {
+		tr := bars[i].High - bars[i].Low
+		if i > 0 {
+			tr = math.Max(tr, math.Abs(bars[i].High-bars[i-1].Close))
+			tr = math.Max(tr, math.Abs(bars[i].Low-bars[i-1].Close))
+		}
+		if finite(tr) && tr > 0 {
+			sum += tr
+			count++
+		}
+	}
+	if count == 0 {
+		return 0
+	}
+	return sum / float64(count)
+}
+
+func linreg(values []float64) (slope, intercept, r2 float64) {
+	n := len(values)
+	if n < 2 {
+		return 0, 0, 0
+	}
+	xMean := float64(n-1) / 2.0
+	yMean := mean(values)
+	num, den := 0.0, 0.0
+	for i, value := range values {
+		dx := float64(i) - xMean
+		num += dx * (value - yMean)
+		den += dx * dx
+	}
+	if den == 0 {
+		return 0, yMean, 0
+	}
+	slope = num / den
+	intercept = yMean - slope*xMean
+	ssTot, ssRes := 0.0, 0.0
+	for i, value := range values {
+		fit := intercept + slope*float64(i)
+		ssTot += (value - yMean) * (value - yMean)
+		ssRes += (value - fit) * (value - fit)
+	}
+	if ssTot <= 0 {
+		return slope, intercept, 1
+	}
+	return slope, intercept, clamp(1.0-ssRes/ssTot, 0, 1)
+}
+
+func quadreg(values []float64) (a, b, c, r2 float64) {
+	n := len(values)
+	if n < 5 {
+		return 0, 0, 0, 0
+	}
+	// Fit y = a + b x + c x^2 with x in [0, 1].
+	var sX, sX2, sX3, sX4, sY, sXY, sX2Y float64
+	nf := float64(n - 1)
+	for i, y := range values {
+		x := float64(i) / nf
+		x2 := x * x
+		sX += x
+		sX2 += x2
+		sX3 += x2 * x
+		sX4 += x2 * x2
+		sY += y
+		sXY += x * y
+		sX2Y += x2 * y
+	}
+	N := float64(n)
+	// Solve 3x3 normal equations.
+	m := [3][4]float64{
+		{N, sX, sX2, sY},
+		{sX, sX2, sX3, sXY},
+		{sX2, sX3, sX4, sX2Y},
+	}
+	if !solve3(&m) {
+		return 0, 0, 0, 0
+	}
+	a, b, c = m[0][3], m[1][3], m[2][3]
+	yMean := sY / N
+	ssTot, ssRes := 0.0, 0.0
+	for i, y := range values {
+		x := float64(i) / nf
+		fit := a + b*x + c*x*x
+		ssTot += (y - yMean) * (y - yMean)
+		ssRes += (y - fit) * (y - fit)
+	}
+	if ssTot <= 0 {
+		return a, b, c, 1
+	}
+	return a, b, c, clamp(1.0-ssRes/ssTot, 0, 1)
+}
+
+func solve3(m *[3][4]float64) bool {
+	for col := 0; col < 3; col++ {
+		pivot := col
+		best := math.Abs(m[col][col])
+		for row := col + 1; row < 3; row++ {
+			if math.Abs(m[row][col]) > best {
+				best = math.Abs(m[row][col])
+				pivot = row
+			}
+		}
+		if best < 1e-12 {
+			return false
+		}
+		if pivot != col {
+			m[col], m[pivot] = m[pivot], m[col]
+		}
+		div := m[col][col]
+		for j := col; j < 4; j++ {
+			m[col][j] /= div
+		}
+		for row := 0; row < 3; row++ {
+			if row == col {
+				continue
+			}
+			factor := m[row][col]
+			for j := col; j < 4; j++ {
+				m[row][j] -= factor * m[col][j]
+			}
+		}
+	}
+	return finite(m[0][3]) && finite(m[1][3]) && finite(m[2][3])
+}
+
+func pivotValues(series []float64, idx []int) []float64 {
+	out := make([]float64, 0, len(idx))
+	for _, i := range idx {
+		if i >= 0 && i < len(series) {
+			out = append(out, series[i])
+		}
+	}
+	return out
+}
+
+func lastN(idx []int, n int) []int {
+	if n <= 0 || len(idx) < n {
+		return nil
+	}
+	out := make([]int, n)
+	copy(out, idx[len(idx)-n:])
+	return out
+}
+
+func strictlyRising(values []float64) bool {
+	if len(values) < 2 {
+		return false
+	}
+	for i := 1; i < len(values); i++ {
+		if !(values[i] > values[i-1]) {
+			return false
+		}
+	}
+	return true
+}
+
+func strictlyFalling(values []float64) bool {
+	if len(values) < 2 {
+		return false
+	}
+	for i := 1; i < len(values); i++ {
+		if !(values[i] < values[i-1]) {
+			return false
+		}
+	}
+	return true
+}
+
+func nearlyFlat(values []float64, scale, tol float64) bool {
+	if len(values) == 0 {
+		return false
+	}
+	return spread(values)/math.Max(scale, 1e-9) <= tol
 }
