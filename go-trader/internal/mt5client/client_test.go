@@ -33,6 +33,11 @@ func TestReadOnlyGETBarsQuoteStatus(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(map[string]any{"symbol": "XAUUSD", "bid": 1.1, "ask": 1.2, "spread": 0.1, "age_sec": 0.4})
 		case "/api/mt5/status":
 			_ = json.NewEncoder(w).Encode(map[string]any{"status": "ONLINE", "connected": true})
+		case "/api/mt5/account":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"balance": 1000.0, "equity": 990.0, "connected": true,
+				"open_positions": []map[string]any{{"ticket": 1, "symbol": "XAUUSDc", "type": "BUY"}},
+			})
 		default:
 			http.NotFound(w, r)
 		}
@@ -72,6 +77,13 @@ func TestReadOnlyGETBarsQuoteStatus(t *testing.T) {
 	}
 	if status["status"] != "ONLINE" {
 		t.Fatalf("status %+v", status)
+	}
+	acc, err := client.Account()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if acc.Equity != 990 || len(acc.OpenPositions) != 1 {
+		t.Fatalf("account %+v", acc)
 	}
 	if posts.Load() != 0 {
 		t.Fatal("client issued a non-GET request")
