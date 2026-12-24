@@ -17,7 +17,7 @@ from mt4.broker_interface import BaseBroker
 from mt4.paper_broker import PaperTradingBroker
 from mt5.bridge_server import MT5BridgeBroker, MarketDataStale, normalize_symbol
 from mt4.bridge_server import MT4BridgeBroker
-from risk.manager import DailySessionTracker, RiskManager, load_daily_trade_state, save_daily_trade_state
+from risk.manager import DailySessionTracker, RiskManager, load_daily_trade_state, save_daily_trade_state, read_guard_risk_state, evaluate_guard_entry_gate
 from core.news_calendar import fetch_ff_calendar, get_news_window_status, load_news_calendar
 from core.sentiment import get_cached_value
 from core.chart_generator import generate_candlestick_chart
@@ -146,6 +146,19 @@ class BaseSpecialistAgent(ABC):
             max_risk_pct=max_trade_risk,
             target_rr=target_rr
         )
+        if getattr(config, "tapered_risk_queue_enabled", False):
+            from agents.tapered_risk_queue import parse_ladder as _parse_ladder
+            _lad = _parse_ladder(getattr(config, "tapered_risk_slots", ""))
+            logger.info(
+                "[TAPERED-5SLOT-QUEUE] enabled symbol=%s ladder=%s total=%.1f%% max_total_positions=%s "
+                "active_risk_cap=%.1f%% spacing=%ss min_dist=%.2fxATR max_open_positions=%s live_reeval=per_cycle",
+                self.symbol, [f"{x:g}%" for x in _lad], sum(_lad),
+                getattr(config, "tapered_max_total_positions", 5),
+                float(getattr(config, "tapered_active_risk_cap_pct", 10.0)),
+                getattr(config, "tapered_spacing_cooldown_sec", 60),
+                float(getattr(config, "tapered_min_price_dist_atr", 0.25)),
+                self.max_open_positions,
+            )
         if getattr(config, "go_arena_bridge_enabled", False):
             logger.info(
                 "GO_ARENA_BRIDGE_ENABLED=true path=%s ttl=%s min_conf=%s risk_scale=%s",
@@ -181,6 +194,52 @@ class BaseSpecialistAgent(ABC):
     def strategy_name(self) -> str:
         """Name of the optimal strategy deployed for this specialist."""
         pass
+
+    def _evaluate_d1_h4_h1_live(self, df_m15: pd.DataFrame) -> Dict[str, Any]:
+        """Evaluate live D1 -> H4 -> H1 (System B) with closed-bar MTF stitching & structured logging."""
+        from agents.d1_h4_h1_strategy import evaluate_d1_h4_h1, load_mtf_frames
+
+        seed_dir = Path(getattr(config, "d1_h4_h1_seed_dir", str(config.project_root / "data" / "mtf_seed")))
+        cache_dir = self.journal_dir / "mtf_cache"
+        frames = load_mtf_frames(
+            broker=self.broker,
+            symbol=self.symbol,
+            df_m15=df_m15,
+            seed_dir=seed_dir,
+            cache_dir=cache_dir,
+        )
+        live_price = float(df_m15["close"].iloc[-1]) if df_m15 is not None and len(df_m15) > 0 else None
+        sig = evaluate_d1_h4_h1(
+            frames=frames,
+            live_price=live_price,
+            min_sl_dist=self.min_sl_dist,
+            sl_atr_mult=float(getattr(config, "d1_h4_h1_sl_atr_mult", 1.5)),
+            rr_ratio=float(getattr(config, "d1_h4_h1_rr_ratio", 2.0)),
+            breakout_bars=int(getattr(config, "d1_h4_h1_breakout_bars", 20)),
+            drop_forming=True,
+        )
+
+        # Deduplicate per closed H1 bar so the same H1 breakout cannot fire twice.
+        h1_bar_ts = int(sig.get("h1_bar_ts", 0) or 0)
+        if sig.get("action") in ("BUY", "SELL") and h1_bar_ts > 0 and h1_bar_ts == getattr(self, "_last_d1h4h1_entry_bar_ts", None):
+            sig = {
+                **sig,
+                "action": "HOLD",
+                "reason": f"ALREADY_ACTED_ON_H1_BAR (ts={h1_bar_ts})",
+            }
+
+        mode_label = "LIVE" if str(self.broker_mode).lower() in ("mt5", "mt4", "live") else str(self.broker_mode).upper()
+        risk_pct = float(getattr(config, "risk_per_trade_pct", 0.05)) * 100.0
+        max_dd_pct = float(getattr(config, "hard_max_dd_pct", 0.50)) * 100.0
+        logger.info(
+            f"[D1->H4->H1] {self.symbol} | {mode_label} | risk={risk_pct:.1f}% maxDD={max_dd_pct:.0f}% | "
+            f"D1={sig.get('d1_bias', 'N/A')}({sig.get('d1_score', 0.0):+.2f}) | "
+            f"H4={sig.get('h4_setup', 'N/A')}({sig.get('h4_score', 0.0):+.2f}) | "
+            f"H1 close={sig.get('h1_close', 0.0):.2f} Brk=[{sig.get('brk_lo', 0.0):.2f}..{sig.get('brk_hi', 0.0):.2f}] "
+            f"ATR={sig.get('h1_atr', 0.0):.2f} | M15={sig.get('m15_score', 0.0):+.2f} M30={sig.get('m30_score', 0.0):+.2f} | "
+            f"Decision={sig.get('action', 'HOLD')} ({sig.get('reason', '')})"
+        )
+        return sig
 
     @abstractmethod
     def evaluate_strategy_signal(self, df: pd.DataFrame, risk_band: str = "NORMAL") -> Dict[str, Any]:
@@ -529,6 +588,24 @@ class BaseSpecialistAgent(ABC):
             return f"CHASE_BLOCKED: price is {-dist:.2f} ATR below EMA20 (limit {limit:.1f})"
         return None
 
+    def _anti_exhaustion_block_reason(
+        self,
+        action: str,
+        df_main: pd.DataFrame,
+        price: float,
+        ema_20: float,
+        atr: float,
+        rsi: float,
+        signal: Optional[Dict[str, Any]] = None,
+    ) -> Optional[str]:
+        """GB-124 Anti-Exhaustion / Late-Entry Guard (see agents/anti_exhaustion.py)."""
+        from agents.anti_exhaustion import anti_exhaustion_block_reason
+
+        promoted = str((signal or {}).get("signal_type") or "") == "GO_ARENA_BREAKOUT"
+        return anti_exhaustion_block_reason(
+            action, df_main, price, ema_20, atr, rsi, go_arena_promoted=promoted
+        )
+
     def _loss_cooldown_block_reason(self, now: Optional[datetime] = None) -> Optional[str]:
         """Pause new entries after consecutive SL losses to avoid machine-gunning into a reversal."""
         if self.consecutive_losses < 2 or self.last_loss_time is None:
@@ -763,6 +840,373 @@ class BaseSpecialistAgent(ABC):
         if pause_entries is True or str(pause_entries).strip().lower() in {"1", "true", "yes"}:
             return True
         return False
+
+    def _read_radar_pair_state(self) -> Optional[Dict[str, Any]]:
+        """Read fresh x_radar_signal.json pair state for this symbol (non-blocking, fail-open)."""
+        try:
+            path = self._radar_signal_path()
+            if not path.exists():
+                return None
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                return None
+            now = datetime.now(timezone.utc)
+            expires_at = self._parse_radar_time(payload.get("expires_at"))
+            if expires_at is not None and now > expires_at:
+                return None
+            updated_at = self._parse_radar_time(payload.get("updated_at"))
+            ttl = int(getattr(config, "x_radar_ttl_sec", 900) or 900)
+            env_ttl = os.getenv("X_RADAR_TTL_SEC", "").strip()
+            if env_ttl:
+                try:
+                    ttl = int(env_ttl)
+                except ValueError:
+                    pass
+            if updated_at is not None and (now - updated_at) > timedelta(seconds=max(ttl, 0)):
+                return None
+            if expires_at is None and updated_at is None:
+                return None
+            pairs = payload.get("pairs") or {}
+            if isinstance(pairs, dict):
+                for key in self._radar_symbol_keys():
+                    if key in pairs and isinstance(pairs[key], dict):
+                        return dict(pairs[key])
+            if payload.get("headline") or payload.get("reason"):
+                return {
+                    "status": payload.get("status", "normal"),
+                    "severity": payload.get("severity", "none"),
+                    "headline": payload.get("headline", ""),
+                    "reason": payload.get("reason", ""),
+                }
+            return None
+        except Exception as exc:
+            logger.debug("[NEWS-CONTEXT] radar read skipped: %s", exc)
+            return None
+
+    def _run_all_strategies_cycle(
+        self,
+        df_main: pd.DataFrame,
+        symbol_positions: list,
+        current_equity: float,
+        summary: Dict[str, Any],
+        radar_pair_state: Optional[Dict[str, Any]],
+        prefix: str,
+        current_balance: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Run STRATEGY_MODE=all_strategies: 4 independent multi-TF engines + portfolio hygiene."""
+        from agents.d1_h4_h1_strategy import load_mtf_frames
+        from agents.all_strategies_orchestrator import evaluate_all_4_engines, select_executable_signals
+
+        if not hasattr(self, "_last_strategy_bar_ts"):
+            self._last_strategy_bar_ts = {}
+
+        seed_dir = Path(getattr(config, "d1_h4_h1_seed_dir", str(config.project_root / "data" / "mtf_seed")))
+        cache_dir = self.journal_dir / "mtf_cache"
+        frames = load_mtf_frames(
+            broker=self.broker,
+            symbol=self.symbol,
+            df_m15=df_main,
+            seed_dir=seed_dir,
+            cache_dir=cache_dir,
+        )
+
+        live_price = float(df_main["close"].iloc[-1])
+        current_spread = self._quote_spread()
+        normal_spread = self._normal_spread_for_symbol()
+        spread_mult = float(getattr(config, "spread_cap_multiplier", 2.5))
+
+        if isinstance(radar_pair_state, dict) and (radar_pair_state.get("headline") or radar_pair_state.get("reason")):
+            logger.info(
+                f"{prefix} [NEWS-CONTEXT] {self.symbol} status={radar_pair_state.get('status', 'normal')} "
+                f"severity={radar_pair_state.get('severity', 'none')} | "
+                f"headline={(radar_pair_state.get('headline') or radar_pair_state.get('reason'))[:120]}"
+            )
+
+        engine_signals = evaluate_all_4_engines(
+            symbol=self.symbol,
+            frames=frames,
+            df_m15=df_main,
+            radar_pair_state=radar_pair_state,
+            spread=current_spread,
+            normal_spread=normal_spread,
+            spread_cap_multiplier=spread_mult,
+            live_price=live_price,
+            min_sl_dist=self.min_sl_dist,
+            sl_atr_mult=float(getattr(config, "d1_h4_h1_sl_atr_mult", 1.5)),
+            rr_ratio=float(getattr(config, "d1_h4_h1_rr_ratio", 2.0)),
+            d1_breakout_bars=int(getattr(config, "d1_h4_h1_breakout_bars", 20)),
+            f2_donchian_bars=int(getattr(config, "f2_donchian_bars", 20)),
+            min_pattern_conf=float(getattr(config, "all_strategies_min_pattern_conf", 0.65)),
+            drop_forming=True,
+            patterns55_d1_trend_filter=bool(getattr(config, "patterns55_d1_trend_filter_enabled", False)),
+        )
+
+        risk_pct = float(getattr(config, "risk_per_trade_pct", 0.02)) * 100.0
+        max_dd_pct = float(getattr(config, "hard_max_dd_pct", 0.50)) * 100.0
+        s1 = engine_signals["D1_H4_H1_SystemB"]
+        s2 = engine_signals["F2_M30_Donchian"]
+        s3 = engine_signals["Patterns55_MultiTF"]
+        s4 = engine_signals["NewsEvent_Directional"]
+        logger.info(
+            f"[ALL-STRATEGIES] {self.symbol} | STRATEGY_MODE=all_strategies | risk={risk_pct:.1f}% maxDD={max_dd_pct:.0f}% | "
+            f"D1_H4_H1_SystemB={s1['action']} ({s1.get('reason', '')}) | "
+            f"F2_M30_Donchian={s2['action']} ({s2.get('reason', '')}) | "
+            f"Patterns55_MultiTF={s3['action']} ({s3.get('reason', '')}) | "
+            f"NEWS_DIR={s4['action']} ({s4.get('reason', '')})"
+        )
+
+        if not getattr(self, "entries_enabled", True):
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "ENTRIES_PAUSED",
+                "strategy_mode": "all_strategies",
+                "engine_signals": engine_signals,
+                "positions": symbol_positions,
+                "session_summary": summary,
+            }
+
+        guard_state = read_guard_risk_state(getattr(config, "journal_dir", None))
+        max_pos = min(
+            int(self.max_open_positions),
+            int(getattr(config, "all_strategies_max_positions_per_symbol", 3)),
+        )
+        if guard_state and int(guard_state.get("tier", 1) or 1) == 2:
+            max_pos = min(max_pos, int(guard_state.get("tier2_max_positions_per_symbol", 1) or 1))
+        dir_confirm_counts = {"BUY": 0, "SELL": 0}
+        for _sig in engine_signals.values():
+            _act = str((_sig or {}).get("action", "")).upper()
+            if _act in dir_confirm_counts:
+                dir_confirm_counts[_act] += 1
+        tapered_on = bool(getattr(config, "tapered_risk_queue_enabled", False))
+        xau_same_dir_cap = int(getattr(config, "xau_max_same_dir_positions", 0) or 0)
+        max_same_dir = xau_same_dir_cap if (xau_same_dir_cap > 0 and str(self.symbol or "").upper().startswith("XAU")) else None
+        approved, skipped = select_executable_signals(
+            engine_signals=engine_signals,
+            open_positions=symbol_positions,
+            last_bar_ts_by_tag=self._last_strategy_bar_ts,
+            max_open_positions=max_pos,
+            sort_by_confidence_first=tapered_on,
+            max_same_dir_positions=max_same_dir,
+        )
+        for eng_name, skip_reason in skipped:
+            logger.info(f"{prefix} [ALL-STRATEGIES-SKIP] {self.symbol} {eng_name}: {skip_reason}")
+
+        placed_orders = []
+        latest = df_main.iloc[-1]
+        atr = float(latest.get("atr_14", self.min_sl_dist))
+        ema_20 = float(latest.get("ema_20", live_price))
+        ema_200 = float(latest.get("ema_200", live_price)) if len(df_main) >= 200 else None
+        rsi = float(latest.get("rsi_14", 50.0))
+
+        # GB-144 5-slot tapered queue: candidates are ONLY this cycle's fresh approvals
+        # (already confidence-sorted). Nothing from earlier cycles is queued or replayed.
+        tq = None
+        tq_ledger = None
+        tq_ladder: tuple = ()
+        tq_placed = 0
+        if tapered_on:
+            from agents import tapered_risk_queue as tq
+            tq_ladder = tq.parse_ladder(getattr(config, "tapered_risk_slots", ""))
+            tq_ledger = tq.SlotLedger(Path(getattr(config, "journal_dir", self.journal_dir)) / tq.LEDGER_NAME)
+            try:
+                _book = self.broker.get_open_positions()
+            except Exception:
+                _book = symbol_positions
+            logger.info(
+                f"{prefix} [TAPERED-QUEUE] {self.symbol} ladder={list(tq_ladder)} "
+                f"free_tiers={tq.free_tiers(_book, tq_ladder, tq_ledger)} total_open={len(_book)} "
+                f"fresh_candidates={[(n, round(tq.signal_confidence(n, sg), 2)) for n, sg in approved]}"
+            )
+
+        for eng_name, sig in approved:
+            action = sig["action"]
+            slot_pct = None
+            slot_plan = None
+            book_now: list = []
+            sl_candidate = float(sig["sl"])
+            tp_candidate = float(sig["tp"])
+            tag = str(sig.get("strategy_tag") or eng_name[:8])
+            reason = str(sig.get("reason") or eng_name)
+
+            hard_spread = self._hard_spread_cap_block()
+            if hard_spread:
+                logger.info(f"{prefix} [SPREAD-CAP] {self.symbol} {eng_name}: {hard_spread['reason']}")
+                continue
+
+            spread_block = self._spread_block(action, live_price, sl_candidate, tp_candidate, "")
+            if spread_block:
+                logger.info(f"{prefix} [SPREAD-GATE] {self.symbol} {eng_name}: {spread_block['reason']}")
+                continue
+
+            try:
+                all_open_pos = self.broker.get_open_positions()
+            except Exception as _pos_exc:
+                logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} {eng_name} blocked: get_open_positions failed ({_pos_exc}); fail-closed")
+                continue
+            from agents.tapered_risk_queue import underwater_entry_lock_block as _uw_lock_block
+            _uw_reason = _uw_lock_block(
+                all_open_pos,
+                enabled=bool(getattr(config, "underwater_entry_lock_enabled", True)),
+                threshold_profit=float(getattr(config, "underwater_entry_lock_threshold_profit", 0.0)),
+            )
+            if _uw_reason:
+                logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} {eng_name} blocked: {_uw_reason}")
+                continue
+            proposed_risk_pct = risk_pct
+            if tapered_on:
+                if tq_placed >= 1:
+                    logger.info(f"{prefix} [TAPERED-SPACING] {self.symbol} {eng_name}: one new entry per symbol per cycle; re-evaluated fresh next cycle")
+                    continue
+                book_now = list(all_open_pos or [])
+                last_epoch = self.last_entry_time.timestamp() if self.last_entry_time is not None else None
+                sp = tq.spacing_block(
+                    symbol=self.symbol,
+                    price=live_price,
+                    open_positions=book_now,
+                    atr=atr,
+                    last_entry_epoch=last_epoch,
+                    now_epoch=datetime.now().timestamp(),
+                    cooldown_sec=float(getattr(config, "tapered_spacing_cooldown_sec", 60)),
+                    min_dist_atr=float(getattr(config, "tapered_min_price_dist_atr", 0.25)),
+                )
+                if sp:
+                    logger.info(f"{prefix} [TAPERED-SPACING] {self.symbol} {eng_name}: {sp}")
+                    continue
+                slot_plan = tq.plan_slot_entry(
+                    book_now,
+                    tq_ladder,
+                    equity=float(min(current_equity, current_balance) if current_balance else current_equity),
+                    max_total_positions=int(getattr(config, "tapered_max_total_positions", 5)),
+                    active_risk_cap_pct=float(getattr(config, "tapered_active_risk_cap_pct", 10.0)),
+                    ledger=tq_ledger,
+                )
+                if not slot_plan["ok"]:
+                    logger.info(f"{prefix} [TAPERED-QUEUE] {self.symbol} {eng_name} skipped: {slot_plan['reason']}")
+                    continue
+                slot_pct = float(slot_plan["slot_pct"])
+                proposed_risk_pct = slot_pct
+                logger.info(
+                    f"{prefix} [TAPERED-QUEUE] {self.symbol} {eng_name} conf={tq.signal_confidence(eng_name, sig):.2f} -> {slot_plan['reason']}"
+                )
+            guard_ok, guard_reason, guard_scale = evaluate_guard_entry_gate(
+                risk_state=guard_state,
+                symbol=self.symbol,
+                strategy=tag,
+                side=action,
+                open_positions=all_open_pos,
+                confirming_engines=dir_confirm_counts.get(str(action).upper(), 1),
+                proposed_risk_pct=proposed_risk_pct,
+            )
+            if not guard_ok:
+                logger.warning(f"{prefix} [GO-GUARD-GATE] {self.symbol} {eng_name} blocked: {guard_reason}")
+                continue
+
+            _saved_risk = self.risk_manager.risk_pct
+            if tapered_on and slot_pct:
+                self.risk_manager.risk_pct = slot_pct / 100.0
+            try:
+                is_valid, risk_reason, lot_size = self.risk_manager.validate_trade_proposal(
+                    action=action,
+                    entry_price=live_price,
+                    sl_price=sl_candidate,
+                    tp_price=tp_candidate,
+                    equity=current_equity,
+                    extra_multiplier=guard_scale,
+                    balance=current_balance,
+                    symbol=self.symbol,
+                )
+            finally:
+                self.risk_manager.risk_pct = _saved_risk
+            if not is_valid:
+                logger.warning(f"{prefix} [ALL-STRATEGIES-RISK] {self.symbol} {eng_name} rejected: {risk_reason}")
+                continue
+
+            if tapered_on and slot_pct:
+                sizing_eq = float(min(current_equity, current_balance) if current_balance else current_equity)
+                est_risk_pct = (
+                    abs(live_price - sl_candidate) * float(lot_size) * float(self.contract_size) / sizing_eq * 100.0
+                    if sizing_eq > 0 else 999.0
+                )
+                ok_budget, budget_reason = tq.check_min_lot_against_budget(
+                    est_risk_pct=est_risk_pct,
+                    slot_pct=slot_pct,
+                    active_risk_pct=float(slot_plan.get("active_risk_pct", 0.0)),
+                    active_risk_cap_pct=float(getattr(config, "tapered_active_risk_cap_pct", 10.0)),
+                    hard_trade_cap_pct=float(getattr(config, "max_risk_per_trade_pct", 0.05)) * 100.0,
+                )
+                logger.info(
+                    f"{prefix} [TAPERED-SIZE] {self.symbol} {eng_name} slot={slot_pct:.1f}% lot={lot_size} "
+                    f"est_risk={est_risk_pct:.2f}% -> {'OK' if ok_budget else 'SKIP'} {budget_reason}"
+                )
+                if not ok_budget:
+                    continue
+
+            comment = f"{self.symbol}_{tag}"[:31]
+            try:
+                order_res = self.broker.open_order(
+                    symbol=self.symbol,
+                    order_type=action,
+                    lots=lot_size,
+                    sl=sl_candidate,
+                    tp=tp_candidate,
+                    comment=comment,
+                    magic=self.magic,
+                )
+            except Exception as exc:
+                logger.error(f"{prefix} [ALL-STRATEGIES-ERR] {self.symbol} {eng_name} failed: {type(exc).__name__}: {exc}")
+                continue
+
+            if order_res.get("confirmed") is False:
+                logger.warning(f"{prefix} [ALL-STRATEGIES-UNCONFIRMED] {self.symbol} {eng_name}: {order_res}")
+                continue
+
+            ticket = order_res.get("ticket")
+            self.last_entry_time = datetime.now()
+            if tapered_on and slot_pct:
+                tq_placed += 1
+                tq_ledger.assign(ticket, slot_pct)
+                logger.info(f"{prefix} [TAPERED-QUEUE] {self.symbol} {eng_name} ticket=#{ticket} assigned slot {slot_pct:.1f}%")
+            bar_ts = int(sig.get("bar_ts", 0) or 0)
+            if bar_ts > 0:
+                self._last_strategy_bar_ts[tag] = bar_ts
+            self._append_entry_log(
+                ticket=ticket,
+                action=action,
+                entry=live_price,
+                sl=sl_candidate,
+                tp=tp_candidate,
+                reason=reason,
+                signal_type=sig.get("signal_type", tag),
+                news_reason=str((radar_pair_state or {}).get("headline") or ""),
+                atr=atr,
+                ema_20=ema_20,
+                ema_200=ema_200,
+                htf_ema_200=None,
+                rsi=rsi,
+            )
+            logger.info(
+                f"[3. REAL-ORDER-FILLED] {self.symbol} [{tag}] Ticket=#{ticket} | "
+                f"{action} {lot_size} lots @ {live_price:,.2f} (SL: {sl_candidate:,.2f}, TP: {tp_candidate:,.2f})"
+            )
+            placed_orders.append({"engine": eng_name, "strategy_tag": tag, "action": action, "ticket": ticket, "lots": lot_size, "sl": sl_candidate, "tp": tp_candidate, "comment": comment})
+
+        return {
+            "symbol": self.symbol,
+            "asset": self.asset_name,
+            "iteration": self.iteration_count,
+            "status": "ORDERS_EXECUTED" if placed_orders else "WAITING_FOR_SETUP",
+            "action": placed_orders[0]["action"] if placed_orders else "HOLD",
+            "strategy": self.strategy_name,
+            "strategy_mode": "all_strategies",
+            "engine_signals": engine_signals,
+            "orders": placed_orders,
+            "skipped": skipped,
+            "position": symbol_positions[0] if symbol_positions else None,
+            "positions": symbol_positions,
+            "session_summary": summary,
+        }
 
     def _news_spike_block(self) -> Optional[Dict[str, Any]]:
         """Fail-open news-spike circuit breaker reading x_radar_signal.json."""
@@ -1147,16 +1591,20 @@ class BaseSpecialistAgent(ABC):
                 "session_summary": summary
             }
 
-        news_spike = self._news_spike_block()
-        if news_spike:
-            logger.info(f"{prefix} [NEWS-SPIKE] {news_spike['reason']}")
-            news_spike["session_summary"] = summary
-            news_spike["position"] = symbol_positions[0] if symbol_positions else None
-            news_spike["positions"] = symbol_positions
-            return news_spike
+        is_all_strategies = (str(getattr(config, "strategy_mode", "legacy") or "").strip().lower() == "all_strategies")
+        radar_pair_state = self._read_radar_pair_state() if is_all_strategies else None
+
+        if not is_all_strategies:
+            news_spike = self._news_spike_block()
+            if news_spike:
+                logger.info(f"{prefix} [NEWS-SPIKE] {news_spike['reason']}")
+                news_spike["session_summary"] = summary
+                news_spike["position"] = symbol_positions[0] if symbol_positions else None
+                news_spike["positions"] = symbol_positions
+                return news_spike
 
         news_status = {"blackout": False, "derisk": False, "reason": "disabled"}
-        if getattr(config, "news_blackout_enabled", True):
+        if (not is_all_strategies) and getattr(config, "news_blackout_enabled", True):
             calendar, freshness = load_news_calendar(
                 self.news_calendar_cache_file,
                 fetch_fn=fetch_ff_calendar,
@@ -1277,6 +1725,16 @@ class BaseSpecialistAgent(ABC):
         )
 
         # 7. Evaluate Strategy Signal
+        if is_all_strategies:
+            return self._run_all_strategies_cycle(
+                df_main=df_main,
+                symbol_positions=symbol_positions,
+                current_equity=current_equity,
+                current_balance=current_balance,
+                summary=summary,
+                radar_pair_state=radar_pair_state,
+                prefix=prefix,
+            )
         signal = self.evaluate_strategy_signal(df_main, risk_band)
         # Per-specialist entry pause (e.g. ETH: no validated edge, qualabinance
         # 2026-11-21). Blocks BOTH strategy and cadence-pacer entries; open
@@ -1353,51 +1811,70 @@ class BaseSpecialistAgent(ABC):
                 "session_summary": summary,
             }
 
-        rejection_reason = self._rejection_wick_block_reason(action, df_main, current_price)
-        if rejection_reason:
-            logger.info(f"{prefix} [REJECTION-GATE] {rejection_reason}")
-            return {
-                "symbol": self.symbol,
-                "asset": self.asset_name,
-                "iteration": self.iteration_count,
-                "status": "REJECTION_WICK_BLOCKED",
-                "reason": rejection_reason,
-                "session_summary": summary,
-            }
+        is_d1_h4_h1 = (signal.get("signal_type") == "D1_H4_H1_SYSTEM_B")
+        if not is_d1_h4_h1:
+            rejection_reason = self._rejection_wick_block_reason(action, df_main, current_price)
+            if rejection_reason:
+                logger.info(f"{prefix} [REJECTION-GATE] {rejection_reason}")
+                return {
+                    "symbol": self.symbol,
+                    "asset": self.asset_name,
+                    "iteration": self.iteration_count,
+                    "status": "REJECTION_WICK_BLOCKED",
+                    "reason": rejection_reason,
+                    "session_summary": summary,
+                }
 
-        quality_reason = self._entry_quality_block_reason(action, df_main, current_price, ema_20, ema_50, atr, rsi)
-        if quality_reason:
-            logger.info(f"{prefix} [ENTRY-QUALITY-GATE] {quality_reason}")
-            return {
-                "symbol": self.symbol,
-                "asset": self.asset_name,
-                "iteration": self.iteration_count,
-                "status": "ENTRY_QUALITY_BLOCKED",
-                "reason": quality_reason,
-                "session_summary": summary,
-            }
+            quality_reason = self._entry_quality_block_reason(action, df_main, current_price, ema_20, ema_50, atr, rsi)
+            if quality_reason:
+                logger.info(f"{prefix} [ENTRY-QUALITY-GATE] {quality_reason}")
+                return {
+                    "symbol": self.symbol,
+                    "asset": self.asset_name,
+                    "iteration": self.iteration_count,
+                    "status": "ENTRY_QUALITY_BLOCKED",
+                    "reason": quality_reason,
+                    "session_summary": summary,
+                }
 
-        sr_reason = self._sr_obstacle_block_reason(action, df_main, current_price, atr)
-        if sr_reason:
-            logger.info(f"{prefix} [SR-GATE] {sr_reason}")
-            return {
-                "symbol": self.symbol,
-                "asset": self.asset_name,
-                "iteration": self.iteration_count,
-                "status": "SR_OBSTACLE_BLOCKED",
-                "reason": sr_reason,
-                "session_summary": summary,
-            }
+            sr_reason = self._sr_obstacle_block_reason(action, df_main, current_price, atr)
+            if sr_reason:
+                logger.info(f"{prefix} [SR-GATE] {sr_reason}")
+                return {
+                    "symbol": self.symbol,
+                    "asset": self.asset_name,
+                    "iteration": self.iteration_count,
+                    "status": "SR_OBSTACLE_BLOCKED",
+                    "reason": sr_reason,
+                    "session_summary": summary,
+                }
 
-        chase_reason = self._chase_block_reason(action, current_price, ema_20, atr)
-        if chase_reason:
-            logger.info(f"{prefix} [CHASE-GATE] {chase_reason}")
+            chase_reason = self._chase_block_reason(action, current_price, ema_20, atr)
+            if chase_reason:
+                logger.info(f"{prefix} [CHASE-GATE] {chase_reason}")
+                return {
+                    "symbol": self.symbol,
+                    "asset": self.asset_name,
+                    "iteration": self.iteration_count,
+                    "status": "CHASE_BLOCKED",
+                    "reason": chase_reason,
+                    "session_summary": summary,
+                }
+
+        # GB-124 Anti-Exhaustion / Late-Entry Guard (late chase at the lookback extreme,
+        # and stretched/oversold Go Arena promotions while mtf_cross is missing)
+        exhaust_reason = self._anti_exhaustion_block_reason(
+            action, df_main, current_price, ema_20, atr, rsi, signal
+        )
+        if exhaust_reason:
+            logger.info(f"{prefix} {exhaust_reason}")
             return {
                 "symbol": self.symbol,
                 "asset": self.asset_name,
                 "iteration": self.iteration_count,
-                "status": "CHASE_BLOCKED",
-                "reason": chase_reason,
+                "status": "ANTI_EXHAUSTION_BLOCKED",
+                "action": "HOLD",
+                "reason": exhaust_reason,
                 "session_summary": summary,
             }
 
@@ -1460,8 +1937,8 @@ class BaseSpecialistAgent(ABC):
                 "session_summary": summary
             }
 
-        # 8b. Machine Learning Meta-Labeling Confidence Gate
-        if getattr(config, "ml_filter_enabled", True):
+        # 8b. Machine Learning Meta-Labeling Confidence Gate (M15/M5 only; System B is validated standalone)
+        if getattr(config, "ml_filter_enabled", True) and not is_d1_h4_h1:
             is_cadence = (signal.get("signal_type") == "CADENCE_PACER")
             default_thresh = getattr(config, "ml_confidence_threshold", 0.75)
             ml_threshold = 0.75 if is_cadence else default_thresh
@@ -1489,13 +1966,61 @@ class BaseSpecialistAgent(ABC):
         # 9. Risk Sizing & Order Validation
         news_extra_multiplier = config.daily_target_derisk_factor if news_status["derisk"] else 1.0
         news_extra_multiplier *= self._go_arena_risk_multiplier(signal)
+        _single_guard = read_guard_risk_state(getattr(config, "journal_dir", None))
+        # GB-180: legacy single-strategy mode used to skip the guard gate when
+        # risk_state.json was missing/unreadable (fail-open). Always evaluate the gate so
+        # evaluate_guard_entry_gate(None, ...) fails closed (GUARD_STATE_MISSING_FAIL_CLOSED),
+        # matching the all_strategies path, risk/manager.py and go squadrisk/queue.go.
+        try:
+            _single_open_pos = self.broker.get_open_positions()
+        except Exception as _spos_exc:
+            _single_open_pos = None
+            logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} get_open_positions failed ({_spos_exc}); fail-closed")
+        from agents.tapered_risk_queue import underwater_entry_lock_block as _uw_lock_block
+        _single_uw_reason = _uw_lock_block(
+            _single_open_pos,
+            enabled=bool(getattr(config, "underwater_entry_lock_enabled", True)),
+            threshold_profit=float(getattr(config, "underwater_entry_lock_threshold_profit", 0.0)),
+        )
+        if _single_uw_reason:
+            logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} blocked: {_single_uw_reason}")
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "UNDERWATER_LOCK_BLOCKED",
+                "reason": _single_uw_reason,
+                "session_summary": summary,
+            }
+        _g_ok, _g_reason, _g_scale = evaluate_guard_entry_gate(
+            risk_state=_single_guard,
+            symbol=self.symbol,
+            strategy=str(signal.get("signal_type") or self.strategy_name),
+            side=action,
+            open_positions=_single_open_pos,
+            confirming_engines=int(signal.get("confirming_engines", 1) or 1),
+            proposed_risk_pct=float(getattr(config, "risk_per_trade_pct", 0.05)) * 100.0,
+        )
+        if not _g_ok:
+            logger.warning(f"{prefix} [GO-GUARD-GATE] {self.symbol} blocked: {_g_reason}")
+            return {
+                "symbol": self.symbol,
+                "asset": self.asset_name,
+                "iteration": self.iteration_count,
+                "status": "GUARD_BLOCKED",
+                "reason": _g_reason,
+                "session_summary": summary,
+            }
+        news_extra_multiplier *= _g_scale
         is_valid, risk_reason, lot_size = self.risk_manager.validate_trade_proposal(
             action=action,
             entry_price=current_price,
             sl_price=sl_candidate,
             tp_price=tp_candidate,
             equity=current_equity,
-            extra_multiplier=news_extra_multiplier
+            extra_multiplier=news_extra_multiplier,
+            balance=current_balance,
+            symbol=self.symbol,
         )
 
         sl_dist = abs(current_price - sl_candidate)
@@ -1580,6 +2105,8 @@ class BaseSpecialistAgent(ABC):
 
         ticket = order_res.get("ticket")
         self.last_entry_time = datetime.now()
+        if signal.get("signal_type") == "D1_H4_H1_SYSTEM_B" and signal.get("h1_bar_ts"):
+            self._last_d1h4h1_entry_bar_ts = int(signal["h1_bar_ts"])
         self._append_entry_log(
             ticket=ticket,
             action=action,

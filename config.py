@@ -162,6 +162,48 @@ class TradingConfig(BaseSettings):
     go_arena_ttl_sec: int = 60
     go_arena_min_conf: float = 0.60
     go_arena_breakout_risk_scale: float = 0.75
+    # GB-124 Anti-Exhaustion / Late-Entry Guard. Env names: ANTI_EXHAUSTION_ENABLED,
+    # EXHAUSTION_LOOKBACK_BARS, EXHAUSTION_MAX_ATR_MOVE, EXHAUSTION_EXTREME_PCT,
+    # EXHAUSTION_PULLBACK_ATR, EXHAUSTION_ARENA_MAX_EXTENSION_ATR,
+    # EXHAUSTION_ARENA_SELL_RSI_MIN, EXHAUSTION_ARENA_BUY_RSI_MAX.
+    # Blocks late SELL/BUY after an extended move when price sits at the lookback
+    # extreme without a pullback toward EMA20 (BTC #4707149958, 2026-12-21 11:30).
+    anti_exhaustion_enabled: bool = True
+    exhaustion_lookback_bars: int = 32          # M15 bars (32 = 8 hours)
+    exhaustion_max_atr_move: float = 4.0        # move from lookback high/low, in ATR(14)
+    exhaustion_extreme_pct: float = 0.20        # within bottom/top 20% of the lookback range
+    exhaustion_pullback_atr: float = 0.60       # |close-EMA20| <= this * ATR counts as a pullback
+    exhaustion_arena_max_extension_atr: float = 1.5  # Go Arena promotion: max extension from EMA20
+    exhaustion_arena_sell_rsi_min: float = 32.0      # Go Arena promotion: block SELL if RSI below
+    exhaustion_arena_buy_rsi_max: float = 68.0       # Go Arena promotion: block BUY if RSI above
+
+    # GB-132 Live D1 -> H4 -> H1 (System B) Strategy Mode.
+    # Default "legacy" keeps all existing M15/M5 unit tests unchanged.
+    # Set STRATEGY_MODE=d1_h4_h1 in profiles/standard-cent.env for live D1->H4->H1.
+    strategy_mode: str = "legacy"
+    d1_h4_h1_sl_atr_mult: float = 1.5
+    d1_h4_h1_rr_ratio: float = 6.0
+    d1_h4_h1_breakout_bars: int = 20
+    d1_h4_h1_seed_dir: str = str(BASE_DIR / "data" / "mtf_seed")
+    # GB-136 Independent All-Strategies Multi-TF Mode (STRATEGY_MODE=all_strategies)
+    f2_donchian_bars: int = 20
+    f2_sl_atr_mult: float = 1.5
+    f2_rr_ratio: float = 6.0
+    all_strategies_min_pattern_conf: float = 0.65
+    all_strategies_max_positions_per_symbol: int = 3
+    # GB-144 5-Slot Tapered Dynamic Risk Queue (live re-evaluated every cycle)
+    tapered_risk_queue_enabled: bool = False
+    tapered_risk_slots: str = "4.5,2.0,1.5,1.0,1.0"
+    tapered_active_risk_cap_pct: float = 10.0
+    tapered_max_total_positions: int = 5
+    tapered_spacing_cooldown_sec: int = 60
+    tapered_min_price_dist_atr: float = 0.25
+    # GB-179 fail-closed underwater entry lock (blocks new entries when any open position has floating PnL < threshold)
+    underwater_entry_lock_enabled: bool = True
+    underwater_entry_lock_threshold_profit: float = 0.0
+    # A+ setup safeguards (Patterns55 D1 trend filter + XAU same-direction cap)
+    patterns55_d1_trend_filter_enabled: bool = False
+    xau_max_same_dir_positions: int = 0
 
     # Loop & Observation settings
     loop_interval_sec: int = 10       # Poll every 10 seconds for high-frequency scalping
