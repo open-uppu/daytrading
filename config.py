@@ -201,6 +201,8 @@ class TradingConfig(BaseSettings):
     # GB-179 fail-closed underwater entry lock (blocks new entries when any open position has floating PnL < threshold)
     underwater_entry_lock_enabled: bool = True
     underwater_entry_lock_threshold_profit: float = 0.0
+    # portfolio (default, cross-symbol) | per_symbol (alias per_asset). Unknown values stay portfolio.
+    underwater_entry_lock_scope: str = "portfolio"
     # A+ setup safeguards (Patterns55 D1 trend filter + XAU same-direction cap)
     patterns55_d1_trend_filter_enabled: bool = False
     xau_max_same_dir_positions: int = 0

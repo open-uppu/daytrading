@@ -190,3 +190,132 @@ def test_standard_cent_profile_has_underwater_lock_env():
     cfg = TradingConfig(_env_file=str(root / "profiles" / "standard-cent.env"))
     assert cfg.underwater_entry_lock_enabled is True
     assert cfg.underwater_entry_lock_threshold_profit == pytest.approx(0.0)
+
+
+class TestUnderwaterEntryLockPerSymbol:
+    def test_default_scope_remains_portfolio(self):
+        book = [{"ticket": 4732143805, "symbol": "XAUUSDc", "type": "SELL", "profit": -86.40}]
+        reason = underwater_entry_lock_block(book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc")
+        assert reason is not None and reason.startswith("UNDERWATER_LOCK_BLOCK")
+        reason2 = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="portfolio"
+        )
+        assert reason2 is not None and "XAUUSDc" in reason2
+
+    def test_unknown_scope_stays_portfolio(self):
+        from agents.tapered_risk_queue import normalize_underwater_lock_scope
+        assert normalize_underwater_lock_scope("weird") == "portfolio"
+        assert normalize_underwater_lock_scope(None) == "portfolio"
+        assert normalize_underwater_lock_scope("per_symbol") == "per_symbol"
+        assert normalize_underwater_lock_scope("per_asset") == "per_symbol"
+        book = [{"ticket": 1, "symbol": "XAUUSDc", "profit": -86.40}]
+        reason = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="not-a-scope"
+        )
+        assert reason is not None and reason.startswith("UNDERWATER_LOCK_BLOCK")
+
+    def test_xau_loss_blocks_xau_only(self):
+        book = [{"ticket": 4732143805, "symbol": "XAUUSDc", "type": "SELL", "profit": -86.40}]
+        xau = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="XAUUSDc", scope="per_symbol"
+        )
+        btc = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="per_symbol"
+        )
+        assert xau is not None and "#4732143805" in xau and "XAUUSDc" in xau
+        assert btc is None
+
+    def test_btc_loss_blocks_btc_only(self):
+        book = [{"ticket": 9001, "symbol": "BTCUSDc", "type": "BUY", "profit": -12.0}]
+        btc = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSD", scope="per_symbol"
+        )
+        xau = underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="xauusd", scope="per_asset"
+        )
+        assert btc is not None and "BTCUSDc" in btc
+        assert xau is None
+
+    def test_suffix_and_case_match(self):
+        book = [{"ticket": 7, "symbol": "xauusd", "profit": -1.0}]
+        assert underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="XAUUSDc", scope="per_symbol"
+        ) is not None
+        assert underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="per_symbol"
+        ) is None
+
+    def test_per_symbol_fail_closed_on_bad_book_profit_or_symbol(self):
+        for bad in (None, "invalid", [None]):
+            reason = underwater_entry_lock_block(
+                bad, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="per_symbol"
+            )  # type: ignore[arg-type]
+            assert reason is not None and "fail-closed" in reason
+        missing_profit = [{"ticket": 8, "symbol": "XAUUSDc"}]
+        reason = underwater_entry_lock_block(
+            missing_profit, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="per_symbol"
+        )
+        assert reason is not None and "fail-closed" in reason
+        missing_symbol = [{"ticket": 9, "profit": -5.0}]
+        reason = underwater_entry_lock_block(
+            missing_symbol, enabled=True, threshold_profit=0.0, candidate_symbol="BTCUSDc", scope="per_symbol"
+        )
+        assert reason is not None and "fail-closed" in reason
+        reason = underwater_entry_lock_block(
+            [{"ticket": 10, "symbol": "XAUUSDc", "profit": -5.0}],
+            enabled=True, threshold_profit=0.0, candidate_symbol="", scope="per_symbol",
+        )
+        assert reason is not None and "fail-closed" in reason
+
+    def test_squad_gate_per_symbol_does_not_cross_block_but_fails_closed(self):
+        book = [{"ticket": 4732143805, "symbol": "XAUUSDc", "profit": -86.40}]
+        assert underwater_entry_lock_block(
+            book, enabled=True, threshold_profit=0.0, scope="per_symbol", squad_gate=True
+        ) is None
+        assert underwater_entry_lock_block(
+            None, enabled=True, threshold_profit=0.0, scope="per_symbol", squad_gate=True
+        ) is not None
+        assert underwater_entry_lock_block(
+            [{"ticket": 11, "symbol": "XAUUSDc"}],
+            enabled=True, threshold_profit=0.0, scope="per_symbol", squad_gate=True,
+        ) is not None
+
+
+class TestSquadManagerPerSymbolScope(TestSquadManagerFailClosedAndLock):
+    def test_per_symbol_xau_underwater_does_not_block_squad_gate(self, tmp_path):
+        pos = [{"ticket": 4732143805, "symbol": "XAUUSDc", "type": "SELL", "open_price": 3632.0, "sl": 3641.91, "lots": 0.17, "profit": -86.40}]
+        mgr, xau, btc = self._make_manager(positions=pos, live_mt5=True)
+        ok_guard = {"tier": 1, "daily_hard_locked": False, "session_latched": False, "data_stale": False}
+        with patch("agents.squad_manager.read_guard_risk_state", return_value=ok_guard), \
+             patch("agents.squad_manager.is_daily_loss_locked", return_value=False), \
+             patch("agents.squad_manager.config") as mock_cfg:
+            mock_cfg.journal_dir = tmp_path
+            mock_cfg.underwater_entry_lock_enabled = True
+            mock_cfg.underwater_entry_lock_threshold_profit = 0.0
+            mock_cfg.underwater_entry_lock_scope = "per_symbol"
+            mgr.step()
+            assert xau.step.call_args.kwargs["allow_new_entry"] is True
+            assert btc.step.call_args.kwargs["allow_new_entry"] is True
+
+    def test_per_symbol_missing_positions_still_blocks_both(self, tmp_path):
+        mgr, xau, btc = self._make_manager(positions_exc=RuntimeError("bridge timeout"), live_mt5=True)
+        ok_guard = {"tier": 1, "daily_hard_locked": False, "session_latched": False, "data_stale": False}
+        with patch("agents.squad_manager.read_guard_risk_state", return_value=ok_guard), \
+             patch("agents.squad_manager.is_daily_loss_locked", return_value=False), \
+             patch("agents.squad_manager.config") as mock_cfg:
+            mock_cfg.journal_dir = tmp_path
+            mock_cfg.underwater_entry_lock_enabled = True
+            mock_cfg.underwater_entry_lock_threshold_profit = 0.0
+            mock_cfg.underwater_entry_lock_scope = "per_symbol"
+            mgr.step()
+            assert xau.step.call_args.kwargs["allow_new_entry"] is False
+            assert btc.step.call_args.kwargs["allow_new_entry"] is False
+
+
+def test_standard_cent_profile_scope_is_per_symbol():
+    from config import TradingConfig
+    root = Path(__file__).resolve().parent.parent
+    cfg = TradingConfig(_env_file=str(root / "profiles" / "standard-cent.env"))
+    assert cfg.underwater_entry_lock_enabled is True
+    assert cfg.underwater_entry_lock_threshold_profit == pytest.approx(0.0)
+    assert str(cfg.underwater_entry_lock_scope).strip().lower() == "per_symbol"

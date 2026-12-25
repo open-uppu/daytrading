@@ -1050,6 +1050,8 @@ class BaseSpecialistAgent(ABC):
                 all_open_pos,
                 enabled=bool(getattr(config, "underwater_entry_lock_enabled", True)),
                 threshold_profit=float(getattr(config, "underwater_entry_lock_threshold_profit", 0.0)),
+                candidate_symbol=self.symbol,
+                scope=getattr(config, "underwater_entry_lock_scope", "portfolio"),
             )
             if _uw_reason:
                 logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} {eng_name} blocked: {_uw_reason}")
@@ -1981,6 +1983,8 @@ class BaseSpecialistAgent(ABC):
             _single_open_pos,
             enabled=bool(getattr(config, "underwater_entry_lock_enabled", True)),
             threshold_profit=float(getattr(config, "underwater_entry_lock_threshold_profit", 0.0)),
+            candidate_symbol=self.symbol,
+            scope=getattr(config, "underwater_entry_lock_scope", "portfolio"),
         )
         if _single_uw_reason:
             logger.warning(f"{prefix} [UNDERWATER-LOCK] {self.symbol} blocked: {_single_uw_reason}")

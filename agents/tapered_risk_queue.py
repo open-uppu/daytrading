@@ -304,27 +304,76 @@ def position_floating_pnl(pos: Dict[str, Any]) -> Optional[float]:
     return profit + swap + commission
 
 
+def normalize_underwater_lock_scope(scope: Any) -> str:
+    """Return 'per_symbol' or 'portfolio'. Unknown/empty values stay portfolio (stricter)."""
+    raw = str(scope if scope is not None else "portfolio").strip().lower().replace("-", "_")
+    if raw in ("per_symbol", "per_asset"):
+        return "per_symbol"
+    return "portfolio"
+
+
+def _canonical_lock_symbol(symbol: Any) -> str:
+    """Canonical symbol for lock matching (XAUUSDc == XAUUSD, case-insensitive)."""
+    raw = str(symbol or "").strip()
+    if not raw or raw == "?":
+        return ""
+    try:
+        from mt5.bridge_server import normalize_symbol
+        return str(normalize_symbol(raw) or "").strip().upper()
+    except Exception:
+        s = raw.upper()
+        for base in ("XAUUSD", "BTCUSD", "ETHUSD", "XAGUSD", "GBPUSD", "EURUSD", "XPTUSD", "UKOIL", "XNGUSD"):
+            if s == base or (s.startswith(base) and s[len(base):] in ("", "M", "C", ".M", ".C", "_I", ".PRO", "PRO", ".RAW", "RAW")):
+                return base
+        return s
+
+
 def underwater_entry_lock_block(
     open_positions: Optional[Iterable[Dict[str, Any]]],
     enabled: bool = True,
     threshold_profit: float = 0.0,
+    candidate_symbol: Optional[str] = None,
+    scope: Optional[str] = None,
+    squad_gate: bool = False,
 ) -> Optional[str]:
-    """Fail-closed cross-symbol & same-symbol underwater entry lock (S3a_CrossUW_0R)."""
+    """Fail-closed underwater entry lock (S3a_CrossUW_0R).
+
+    scope=portfolio (default): any underwater open position blocks every symbol.
+    scope=per_symbol / per_asset: an underwater position blocks only new entries
+    on the same canonical symbol. Missing/malformed books, missing symbols, and
+    missing or non-numeric profit still block every candidate (fail-closed).
+    squad_gate=True with per_symbol: only those fail-closed data problems block
+    the whole squad; a known symbol floating loss is enforced by that symbol.
+    """
     if not enabled:
         return None
     if open_positions is None or not isinstance(open_positions, (list, tuple)):
         return "UNDERWATER_LOCK_BLOCK (open_positions unavailable; fail-closed)"
+    mode = normalize_underwater_lock_scope(scope)
+    cand = _canonical_lock_symbol(candidate_symbol) if candidate_symbol is not None else ""
+    if mode == "per_symbol" and not squad_gate and not cand:
+        return "UNDERWATER_LOCK_BLOCK (candidate symbol missing; fail-closed)"
     for p in open_positions:
         if not isinstance(p, dict):
             return "UNDERWATER_LOCK_BLOCK (invalid open_position record; fail-closed)"
         ticket = p.get("ticket", "?")
-        sym = str(p.get("symbol") or "?")
+        raw_sym = p.get("symbol")
+        sym = str(raw_sym).strip() if raw_sym is not None else ""
+        if mode == "per_symbol" and not sym:
+            return f"UNDERWATER_LOCK_BLOCK (#{ticket} symbol missing; fail-closed)"
+        display_sym = sym or "?"
         net_pnl = position_floating_pnl(p)
         if net_pnl is None:
-            return f"UNDERWATER_LOCK_BLOCK (#{ticket} {sym} floating profit missing/invalid; fail-closed)"
+            return f"UNDERWATER_LOCK_BLOCK (#{ticket} {display_sym} floating profit missing/invalid; fail-closed)"
         if net_pnl < float(threshold_profit):
+            if mode == "per_symbol":
+                pos_canon = _canonical_lock_symbol(sym)
+                if not pos_canon:
+                    return f"UNDERWATER_LOCK_BLOCK (#{ticket} symbol missing; fail-closed)"
+                if squad_gate or pos_canon != cand:
+                    continue
             return (
-                f"UNDERWATER_LOCK_BLOCK (#{ticket} {sym} floating={net_pnl:+.2f} "
+                f"UNDERWATER_LOCK_BLOCK (#{ticket} {display_sym} floating={net_pnl:+.2f} "
                 f"< threshold={float(threshold_profit):.2f})"
             )
     return None
